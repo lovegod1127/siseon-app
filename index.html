@@ -249,7 +249,7 @@
   .menu .box div.opt.warn{color:#e08f78}
 
   .toast{position:fixed;left:50%;top:calc(var(--st) + 64px);transform:translateX(-50%) translateY(12px);background:rgba(247,243,236,.94);color:var(--ink);
-    padding:10px 18px;border-radius:20px;font-size:13px;opacity:0;transition:.25s;z-index:90;pointer-events:none;white-space:nowrap}
+    padding:10px 18px;border-radius:20px;font-size:13px;opacity:0;transition:.25s;z-index:90;pointer-events:none;width:max-content;max-width:calc(100vw - 32px);text-align:center;word-break:keep-all}
   .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 
   /* ── 시작 화면 ── */
@@ -534,8 +534,16 @@ function shortLabel(ds){
 }
 function toast(msg){
   const t = $('toast'); t.textContent = msg; t.classList.add('on');
-  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('on'), 2000);
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('on'), msg.length > 16 ? 3500 : 2000);
 }
+/* 서버에 쓰기: 인터넷이 끊기면 답이 영영 오지 않아 버튼이 멈추므로, 꺼져 있으면 보내지 않고 10초가 지나면 실패로 봄 */
+function send(run){
+  if (navigator.onLine === false) return Promise.reject(new Error('offline'));
+  let h;
+  return Promise.race([run(), new Promise((_, no) => { h = setTimeout(() => no(new Error('slow')), 10000); })]).finally(() => clearTimeout(h));
+}
+const netMsg = e => e && e.message === 'offline' ? L('인터넷 연결을 확인해 주세요','Please check your connection')
+  : e && e.message === 'slow' ? L('인터넷이 느려요. 잠시 후 다시 눌러주세요','Slow connection. Please try again') : null;
 function openMenu(title, opts){
   $('menuBox').innerHTML = '<h4>' + title + '</h4>';
   opts.forEach(o => {
@@ -913,15 +921,17 @@ function bindAmen(st, v){
       if (navigator.vibrate) { try { navigator.vibrate(12); } catch(e){} }
     }
     try{
-      if (was) await deleteDoc(r); else await setDoc(r, { at: serverTimestamp() });
+      await send(() => was ? deleteDoc(r) : setDoc(r, { at: serverTimestamp() }));
       refresh();
+      // 오늘 화면과 지난 말씀 화면이 같은 카드면 하트를 서로 맞춤
+      [todaySt, viewSt].forEach(o => { if (o !== st && o._amenKey === key) o._refreshAmen(); });
     }catch(e){
       mine = was; n += mine ? 1 : -1; if (n < 0) n = 0;
-      paint(); toast(L('처리하지 못했습니다','Something went wrong'));
+      paint(); toast(netMsg(e) || L('처리하지 못했습니다','Something went wrong'));
     }finally{ busy = false; }
   };
   paint(); refresh();
-  st._refreshAmen = refresh;
+  st._refreshAmen = refresh; st._amenKey = key;
 }
 
 /* ─────────────────────────────────────────────
@@ -1193,7 +1203,7 @@ async function loadShares(){
       where('date','==',t), where('hidden','==',false), limit(100)));
     if (run !== sharesRun) return;
     if (q.empty && q.metadata.fromCache) throw new Error('offline');
-    const rows = q.docs.filter(d => d.id !== mineId)
+    const rows = q.docs.filter(d => d.id !== mineId && !reported.has(d.id))
       .sort((a,b) => (b.data().createdAt?.seconds||0) - (a.data().createdAt?.seconds||0));
     $('shareList').innerHTML = '';
     if (!rows.length){
@@ -1228,14 +1238,14 @@ function writeBox(){
       if (!uid) return toast(L('잠시 후 다시 시도해 주세요','Please try again in a moment'));
       $('wSend').disabled = true;
       try{
-        await setDoc(doc(db,'shares', day + '__' + uid), {
+        await send(() => setDoc(doc(db,'shares', day + '__' + uid), {
           uid, nickname: nick, text, date: day, hidden: false, createdAt: serverTimestamp()
-        });
+        }));
         localStorage.setItem('nick', typed);
         draft.day = null; draft.text = '';
         toast(L('나눔을 남겼어요','Posted'));
         loadShares();
-      }catch(e){ toast(L('남기지 못했습니다','Couldn\'t post')); $('wSend').disabled = false; }
+      }catch(e){ toast(netMsg(e) || L('남기지 못했습니다','Couldn\'t post')); $('wSend').disabled = false; }
     };
   }, 0);
   return box;
@@ -1251,8 +1261,11 @@ function shareEl(id, s, mine, past){
   more.onclick = () => mine
     ? openMenu(L('내 나눔','My reflection'), [
         { label: L('수정하기','Edit'), run: () => editShare(id, s) },
-        { label: L('삭제하기','Delete'), warn: true, run: async () => {
-            try{ await deleteDoc(doc(db,'shares',id)); toast(L('삭제했어요','Deleted')); loadShares(); }catch(e){ toast(L('삭제하지 못했습니다','Couldn\'t delete')); } } }
+        { label: L('삭제하기','Delete'), warn: true, run: () => openMenu(L('이 나눔을 삭제할까요? 되돌릴 수 없어요','Delete this reflection? This can\'t be undone'), [
+            { label: L('네, 삭제할게요','Yes, delete'), warn: true, run: async () => {
+              try{ await send(() => deleteDoc(doc(db,'shares',id))); toast(L('삭제했어요','Deleted')); loadShares(); }catch(e){ toast(netMsg(e) || L('삭제하지 못했습니다','Couldn\'t delete')); } } },
+            { label: L('취소','Cancel') }
+          ]) }
       ])
     : openMenu(L('이 나눔을','Report this'), [
         { label: L('신고하기 — 상업·후원 요청','Report — commercial or donation request'), run: () => report(id, '상업/후원 요청') },
@@ -1271,9 +1284,12 @@ function shareEl(id, s, mine, past){
       let did = uid ? (await getDoc(doc(db,'shares',id,'amens',uid))).exists() : false;
       const paint = () => { pray.textContent = L('함께 아멘','Amen together') + (n ? ' ' + n : ''); pray.classList.toggle('off', !did); };
       paint();
+      let busy = false;
       pray.onclick = async () => {
+        if (busy) return;
         if (!uid) return toast(L('잠시 후 다시 눌러주세요','Please try again in a moment'));
         const r = doc(db,'shares',id,'amens',uid);
+        busy = true;
         const was = did;
         did = !was; let n2 = n + (did ? 1 : -1); if (n2 < 0) n2 = 0;
         pray.textContent = L('함께 아멘','Amen together') + (n2 ? ' ' + n2 : '');
@@ -1283,7 +1299,7 @@ function shareEl(id, s, mine, past){
           if (navigator.vibrate) { try { navigator.vibrate(10); } catch(e){} }
         }
         try{
-          if (was){ await deleteDoc(r); } else { await setDoc(r, { at: serverTimestamp() }); }
+          await send(() => was ? deleteDoc(r) : setDoc(r, { at: serverTimestamp() }));
           const c2 = await getCountFromServer(collection(db,'shares',id,'amens'));
           n = c2.data().count;
           pray.textContent = L('함께 아멘','Amen together') + (n ? ' ' + n : '');
@@ -1291,8 +1307,8 @@ function shareEl(id, s, mine, past){
           did = was;
           pray.textContent = L('함께 아멘','Amen together') + (n ? ' ' + n : '');
           pray.classList.toggle('off', !did);
-          toast(L('처리하지 못했습니다','Something went wrong'));
-        }
+          toast(netMsg(e) || L('처리하지 못했습니다','Something went wrong'));
+        }finally{ busy = false; }
       };
     }catch(e){}
   })();
@@ -1306,12 +1322,18 @@ function editShare(id, s){
     $('wSend').textContent = L('수정하기','Save changes');
   }, 10);
 }
+/* 내가 신고한 글은 내 화면에서 바로 안 보이게 (이 휴대폰에 기억). 다른 사람 화면은 운영자가 확인 후 숨김 */
+const reported = new Set();
+try{ JSON.parse(localStorage.getItem('reported') || '[]').forEach(x => reported.add(x)); }catch(e){}
 async function report(shareId, reason){
   if (!uid) return toast(L('잠시 후 다시 시도해 주세요','Please try again in a moment'));
   try{
-    await addDoc(collection(db,'reports'), { shareId, reporterUid: uid, reason, createdAt: serverTimestamp() });
-    toast(L('신고했습니다. 운영자가 확인합니다','Reported. Our team will review it.'));
-  }catch(e){ toast(L('신고하지 못했습니다','Couldn\'t report')); }
+    await send(() => addDoc(collection(db,'reports'), { shareId, reporterUid: uid, reason, createdAt: serverTimestamp() }));
+    reported.add(shareId);
+    try{ localStorage.setItem('reported', JSON.stringify([...reported].slice(-300))); }catch(e){}
+    loadShares();
+    toast(L('신고했어요. 이 글은 이제 보이지 않아요','Reported. You won\'t see this again'));
+  }catch(e){ toast(netMsg(e) || L('신고하지 못했습니다','Couldn\'t report')); }
 }
 
 /* 전시(아티스트) 링크 — 자리는 미결정 (UI.exhibitLink) */
@@ -1529,7 +1551,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
   window.toast = function(msg){
     var t = $('toast'); if(!t) return;
     t.textContent = msg; t.classList.add('on');
-    clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove('on'); }, 2000);
+    clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove('on'); }, msg.length > 16 ? 3500 : 2000);
   };
 
 /* 시작 화면 — 처음엔 안내와 함께, 그 뒤로는 짧게 스쳐 지나감 */
