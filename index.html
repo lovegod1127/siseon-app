@@ -433,9 +433,9 @@ const UI = {
   exhibitLink: null,
   // TODO(미결정) 영문 말씀 — 'always': 항상 보임 / 'toggle': 한글 구절을 누르면 펼침
   english: 'always',
-  // TODO(비교 중) 말씀 위치 — 'bottom': 아래쪽(스펙 기본) / 'center': 화면 가운데(기존 카드처럼)
-  //   미리보기 주소 뒤에 ?layout=center 를 붙이면 가운데 시안을 볼 수 있어요.
-  verseLayout: 'bottom',
+  // 말씀 위치 — 'center': 화면 가운데·좌측 정렬 (수호 님 결정 2026-12-22) / 'bottom': 아래쪽
+  //   주소 뒤에 ?layout=bottom 을 붙이면 아래쪽 배치를 볼 수 있어요.
+  verseLayout: 'center',
 };
 { const l = new URLSearchParams(location.search).get('layout'); if (l === 'center' || l === 'bottom') UI.verseLayout = l; }
 document.documentElement.classList.toggle('layout-center', UI.verseLayout === 'center');

@@ -560,7 +560,7 @@ function makeND(rootId){
   root.className = 'nd';
   root.innerHTML =
     '<div class="nd-head"><b>새 디자인 미리보기</b><span class="nd-seg">' +
-      '<button type="button" data-l="bottom" class="on">말씀 아래</button><button type="button" data-l="center">말씀 가운데</button></span></div>' +
+      '<button type="button" data-l="center" class="on">말씀 가운데</button><button type="button" data-l="bottom">말씀 아래</button></span></div>' +
     '<div class="nd-row">' +
       '<div><div class="nd-phone"><img alt=""><div class="st"></div><div class="sb"></div><span class="mk">시선</span>' +
         '<div class="v"><p class="ko"></p><p class="rf"></p><p class="en"></p></div><p class="rf2"></p><span class="ac"></span></div>' +
@@ -569,7 +569,7 @@ function makeND(rootId){
         '<small>사진을 눌러 <b>중심</b>을 정하세요. 점선 안이 휴대폰 화면에 보이는 부분이에요. 인물·수평선·주요 피사체에 두면 잘리지 않아요.</small></div>' +
     '</div>';
   const q = s => root.querySelector(s);
-  const st = { focal: { x: .5, y: .5 }, img: null, layout: 'bottom' };
+  const st = { focal: { x: .5, y: .5 }, img: null, layout: 'center' };
   const paint = () => {
     const has = !!(st.img && st.img.src);
     q('.nd-row').style.display = has ? '' : 'none';
