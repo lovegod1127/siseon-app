@@ -335,7 +335,7 @@
     </div>
     <div class="sec" data-en="Screen color">화면 색</div>
     <div class="fsize" id="themeSel">
-      <button data-theme="dark" style="font-size:15.5px" data-en="Black">블랙</button><button data-theme="light" style="font-size:15.5px" data-en="White">흰색</button>
+      <button data-theme="dark" style="font-size:15.5px" data-en="Black">블랙</button><button data-theme="light" style="font-size:15.5px" data-en="White">화이트</button>
     </div>
     <div class="sec" data-en="Text size">글씨 크기</div>
     <p class="fsize-pv" id="fsPreview" data-en="The LORD is my shepherd; I shall not want.">여호와는 나의 목자시니 내가 부족함이 없으리로다</p>
@@ -1105,7 +1105,7 @@ $('langSel').onclick = e => {
   localStorage.setItem('lang', b.dataset.lang); sessionStorage.setItem('reopenSettings', '1'); location.reload();
 };
 if (sessionStorage.getItem('reopenSettings')){ sessionStorage.removeItem('reopenSettings'); openSettings(); }
-/* 화면 색 — 블랙/흰색, 이 휴대폰에 기억 (처음 값 블랙) */
+/* 화면 색 — 블랙/화이트, 이 휴대폰에 기억 (처음 값 블랙). 수호 님 결정 2026-12-22 */
 function applyTheme(t){
   document.documentElement.classList.toggle('theme-light', t === 'light');
   $('themeSel').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.theme === t));
