@@ -345,11 +345,11 @@
       · 사진: 채수호 · 말씀: 개역한글 · 영어 말씀: KJV
     </div>
     <div class="setbtns">
-      <a class="setbtn" id="btnContact" href="mailto:lovegod1127@gmail.com?subject=%EC%8B%9C%EC%84%A0%20%EB%AC%B8%EC%9D%98" data-en="Contact us">문의하기</a>
-      <a class="setbtn" href="/privacy.html" data-en="Privacy policy">개인정보처리방침</a>
-      <a class="setbtn" href="/about/" data-en="About">앱 소개</a>
+      <a class="setbtn" id="btnContact" href="mailto:sdfgcsh@gmail.com?subject=%EC%8B%9C%EC%84%A0%20%EB%AC%B8%EC%9D%98" data-en-href="mailto:sdfgcsh@gmail.com?subject=Siseon%20inquiry" data-en="Contact us">문의하기</a>
+      <a class="setbtn" href="/privacy.html" data-en-href="/privacy-en.html" data-en="Privacy policy">개인정보처리방침</a>
+      <a class="setbtn" href="/about/" data-en-href="/about/en.html" data-en="About">앱 소개</a>
     </div>
-    <p class="contact-mail">lovegod1127@gmail.com</p>
+    <p class="contact-mail">sdfgcsh@gmail.com</p>
   </div>
 </div>
 
@@ -360,10 +360,14 @@
 /* 언어: 설정에서 고름('ko' 기본 / 'en'). 영어면 화면 글자를 data-en 값으로 바꿈. 앱 이름 '시선'은 그대로 */
 (function(){
   var en = false; try{ en = localStorage.getItem('lang') === 'en'; }catch(e){}
+  // 글씨 크기는 화면이 그려지기 전에 먼저 맞춤 (처음 값 '보통')
+  var fs = { small: .8, medium: .9, large: 1 }, k = 'medium'; try{ k = localStorage.getItem('fontSize') || 'medium'; }catch(e){}
+  document.documentElement.style.setProperty('--vs', fs[k] || .9);
   window.EN = en;
   if (!en) return;
   document.documentElement.lang = 'en';
   document.querySelectorAll('[data-en]').forEach(function(el){ el.innerHTML = el.getAttribute('data-en'); });
+  document.querySelectorAll('[data-en-href]').forEach(function(el){ el.setAttribute('href', el.getAttribute('data-en-href')); });
   document.querySelectorAll('[data-en-aria]').forEach(function(el){ el.setAttribute('aria-label', el.getAttribute('data-en-aria')); });
 })();
 </script>
@@ -1068,16 +1072,16 @@ if (UI.exhibitLink){
 function openSettings(){ $('cal').classList.remove('on'); $('settings').classList.add('on'); }
 document.querySelectorAll('.stage .gear').forEach(b => b.onclick = openSettings);
 
-/* 글씨 크기 — 이 휴대폰에 기억. 처음 값은 지금 크기('크게') */
+/* 글씨 크기 — 이 휴대폰에 기억. 처음 값은 '보통' (수호 님 결정 2026-12-22) */
 const FONT_SCALE = { small: .8, medium: .9, large: 1 };
 function applyFont(k){
-  if (!FONT_SCALE[k]) k = 'large';
+  if (!FONT_SCALE[k]) k = 'medium';
   document.documentElement.style.setProperty('--vs', FONT_SCALE[k]);
   $('fsize').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.fs === k));
   $('fsPreview').style.fontSize = 'calc(19px * ' + FONT_SCALE[k] + ')';
   localStorage.setItem('fontSize', k);
 }
-applyFont(localStorage.getItem('fontSize') || 'large');
+applyFont(localStorage.getItem('fontSize') || 'medium');
 /* 언어 — 고르면 이 휴대폰에 기억하고 화면을 새로 그림 (설정 창은 다시 열어 둠) */
 $('langSel').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.lang === (EN ? 'en' : 'ko')));
 $('langSel').onclick = e => {
