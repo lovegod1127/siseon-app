@@ -202,8 +202,9 @@
   .quiet{font-size:12.5px;color:var(--fg-dim);padding:18px 0;text-align:center}
 
   /* 알림·정보 (들어가는 곳은 미결정 — UI.settingsEntry) */
-  #settings{z-index:55;background:var(--bg);overflow-y:auto}
-  #settings .box{max-width:520px;margin:0 auto;padding:calc(var(--st) + 10px) 20px calc(var(--sb) + 24px)}
+  /* 설정도 나눔·저장처럼 아래에서 올라오는 시트 */
+  #settings{z-index:55}
+  #settings .panel{max-height:92dvh;padding-bottom:calc(var(--sb) + 24px)}
   #settings .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
   #settings h3{font-family:var(--serif);font-size:20px;font-weight:400}
   .setrow{display:flex;justify-content:space-between;align-items:center;padding:14px 0;font-size:14px;border-bottom:1px solid rgba(var(--fg-rgb),.1)}
@@ -344,8 +345,9 @@
 </div>
 
 <!-- 설정: 글씨 크기 · 알림(준비 중) · 정보 — 오른쪽 맨 아래 톱니 아이콘으로 엶 -->
-<div class="layer" id="settings" role="dialog" aria-label="설정" data-en-aria="Settings">
-  <div class="box">
+<div class="layer bsheet" id="settings" role="dialog" aria-label="설정" data-en-aria="Settings">
+  <div class="panel box" id="settingsPanel">
+    <div class="grab"><i></i></div>
     <div class="head"><h3 data-en="Settings">설정</h3><button class="x" id="setClose" aria-label="닫기" data-en-aria="Close"><svg class="ic"><use href="#i-close"/></svg></button></div>
     <div class="sec" data-en="Language">언어</div>
     <div class="fsize" id="langSel">
@@ -1299,7 +1301,10 @@ if (UI.exhibitLink){
 /* ─────────────────────────────────────────────
    알림 설정 (기존 그대로 — 들어가는 곳만 미결정)
    ───────────────────────────────────────────── */
-function openSettings(){ $('cal').classList.remove('on'); $('settings').classList.add('on'); }
+function openSettings(){ $('cal').classList.remove('on'); $('settingsPanel').style.transform = ''; $('settings').classList.add('on'); }
+const closeSettings = () => $('settings').classList.remove('on');
+$('settings').onclick = e => { if (e.target.id === 'settings') closeSettings(); };
+bindSwipe($('settingsPanel'), closeSettings);
 document.querySelectorAll('.stage .gear').forEach(b => b.onclick = openSettings);
 
 /* 글씨 크기 — 이 휴대폰에 기억. 처음 값은 '보통' (수호 님 결정 2026-12-22) */
@@ -1328,7 +1333,7 @@ function applyTheme(t){
 applyTheme(localStorage.getItem('theme') === 'light' ? 'light' : 'dark');
 $('themeSel').onclick = e => { const b = e.target.closest('[data-theme]'); if (b) applyTheme(b.dataset.theme); };
 $('fsize').onclick = e => { const b = e.target.closest('[data-fs]'); if (b) applyFont(b.dataset.fs); };
-$('setClose').onclick = () => $('settings').classList.remove('on');
+$('setClose').onclick = closeSettings;
 
 function bindToggle(el, key, def){
   const set = v => el.classList.toggle('off', !v);
