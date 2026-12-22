@@ -162,7 +162,7 @@
           <textarea id="verseKr" placeholder="말씀을 입력하거나 위에서 골라주세요"></textarea>
           <label>한글 장절 표기</label>
           <input type="text" id="refKr" placeholder="시편 121:1-2">
-          <label>영문 말씀</label>
+          <label>영문 말씀 (KJV — 말씀을 고르면 자동으로 채워져요)</label>
           <textarea id="verseEn" placeholder="English verse"></textarea>
           <label>영문 장절 표기</label>
           <input type="text" id="refEn" placeholder="Psalms 121:1-2">
@@ -282,7 +282,7 @@
         <select id="edVerse"></select>
         <label>한글 말씀</label><textarea id="edKr"></textarea>
         <label>한글 장절</label><input type="text" id="edRef">
-        <label>영문 말씀 (없으면 비워두세요)</label><textarea id="edEn"></textarea>
+        <label>영문 말씀 (KJV — 비어 있으면 자동으로 채워져요)</label><textarea id="edEn"></textarea>
         <label>영문 장절</label><input type="text" id="edRefEn">
         <label>글씨 색</label><select id="edStyle"></select>
         <label>인스타 계정</label><input type="text" id="edIg">
@@ -308,6 +308,7 @@
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { KJV } from "../kjv.js";   // 영어 말씀(KJV) 자동 채우기
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, collection, addDoc,
@@ -546,6 +547,8 @@ $('verseList').onclick = e => {
   const item = e.target.closest('.vitem'); if (!item) return;
   const v = VERSES.find(x => x.ref === item.dataset.ref);
   $('verseKr').value = v.text; $('refKr').value = v.ref;
+  // 영어 말씀은 KJV에서 자동으로 채움 (고쳐 써도 됨)
+  const k = KJV[v.ref]; $('verseEn').value = k ? k.en : ''; $('refEn').value = k ? k.ref : '';
   draw();
 };
 
@@ -875,7 +878,9 @@ async function openEdit(date){
   try { c = (await getDoc(doc(db, 'cards', date))).data() || {}; }
   catch(e){ return show($('edMsg'), 'err', '불러오기 실패: ' + (e.code || e.message)); }
   $('edKr').value = c.verseKr || ''; $('edRef').value = c.refKr || '';
-  $('edEn').value = c.verseEn || ''; $('edRefEn').value = c.refEn || '';
+  // 영문이 비어 있으면 KJV에서 미리 채워 둠 (저장해야 실제 카드에 들어감)
+  const kj = !c.verseEn && KJV[c.refKr];
+  $('edEn').value = c.verseEn || (kj ? kj.en : ''); $('edRefEn').value = c.refEn || (kj ? kj.ref : '');
   $('edIg').value = c.igHandle || 'genuine_beautiful';
   $('edStyle').innerHTML = styleOpts(c.style || 'auto');
   $('edVerse').value = VSORT.some(v => v.ref === c.refKr) ? c.refKr : '';
@@ -1097,7 +1102,7 @@ $('btnPubAll').onclick = async () => {
       setBar('pubBar', Math.round((done / live.length) * 100));
       const v = VERSES.find(x => x.ref === it.ref);
       await publishCard(it.date, it.blob, it.img, {
-        verseKr: v.text, refKr: v.ref, verseEn: '', refEn: '',
+        verseKr: v.text, refKr: v.ref, verseEn: (KJV[v.ref] || {}).en || '', refEn: (KJV[v.ref] || {}).ref || '',
         moods: v.tags, style: it.style,
         credit: 'bible_film', igHandle: $('bIg').value, year: Number(it.date.slice(0,4)),
         createdAt: serverTimestamp()

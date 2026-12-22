@@ -201,6 +201,10 @@
   .fsize-pv{font-family:var(--serif);color:var(--paper);line-height:1.6;padding:12px 0 2px;word-break:keep-all}
   #settings .info{font-size:12px;color:var(--paper-dim);line-height:1.9;margin-top:16px}
   #settings .info a{color:var(--paper)}
+  .setbtns{display:flex;flex-direction:column;gap:8px;margin-top:20px}
+  .setbtn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:10px;border:1px solid rgba(247,243,236,.2);color:var(--paper);font-size:14px;text-decoration:none}
+  #btnContact{border-color:var(--gold);color:var(--gold)}
+  .contact-mail{font-size:11.5px;color:var(--paper-dim);text-align:center;margin-top:8px}
 
   /* 작은 선택 메뉴 (신고·수정) */
   .menu{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:80}
@@ -255,16 +259,16 @@
   <div class="wrap">
     <div class="top">
       <div class="appicon">시선</div>
-      <div class="tag">하루 한 장, 하루 한 말씀</div>
-      <div class="verse">사람이 만든 것은 언젠가 썩어지지만<br>하나님이 지으신 것은,<br><b>"영원합니다"</b></div>
+      <div class="tag" data-en="One photo, one verse, every day">하루 한 장, 하루 한 말씀</div>
+      <div class="verse" data-en="What people make will one day fade,<br>but what God has made<br><b>&quot;is forever&quot;</b>">사람이 만든 것은 언젠가 썩어지지만<br>하나님이 지으신 것은,<br><b>"영원합니다"</b></div>
     </div>
     <div class="steps" id="introSteps">
-      <h4>매일 아침 받아보려면</h4>
-      <div class="row" id="introShare"><svg class="ic"><use href="#i-share"/></svg><span>아래 <b>공유 버튼</b>을 누르고</span></div>
-      <div class="row"><svg class="ic"><use href="#i-plus-sq"/></svg><span><b>홈 화면에 추가</b>를 선택하세요</span></div>
-      <div class="row"><svg class="ic"><use href="#i-bell"/></svg><span>정한 시간에 <b>오늘의 한 장</b>이 도착해요</span></div>
+      <h4 data-en="To receive it every morning">매일 아침 받아보려면</h4>
+      <div class="row" id="introShare"><svg class="ic"><use href="#i-share"/></svg><span data-en="Tap the <b>Share button</b> below">아래 <b>공유 버튼</b>을 누르고</span></div>
+      <div class="row"><svg class="ic"><use href="#i-plus-sq"/></svg><span data-en="Choose <b>Add to Home Screen</b>"><b>홈 화면에 추가</b>를 선택하세요</span></div>
+      <div class="row"><svg class="ic"><use href="#i-bell"/></svg><span data-en="<b>Today's photo</b> arrives at the time you choose">정한 시간에 <b>오늘의 한 장</b>이 도착해요</span></div>
     </div>
-    <button class="cta" id="introGo">오늘의 한 장 보기</button>
+    <button class="cta" id="introGo" data-en="See today's photo">오늘의 한 장 보기</button>
   </div>
 </div>
 
@@ -272,36 +276,36 @@
 <main class="stage" id="today"></main>
 
 <!-- 지난 말씀: 달력 오버레이 -->
-<div class="layer" id="cal" role="dialog" aria-label="지난 말씀">
+<div class="layer" id="cal" role="dialog" aria-label="지난 말씀" data-en-aria="Past verses">
   <div class="box" id="calBox">
-    <div class="head"><button class="x" id="calClose" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button></div>
+    <div class="head"><button class="x" id="calClose" aria-label="닫기" data-en-aria="Close"><svg class="ic"><use href="#i-close"/></svg></button></div>
     <div class="month">
-      <button id="calPrev" aria-label="이전 달">‹</button><span id="calTitle"></span><button id="calNext" aria-label="다음 달">›</button>
+      <button id="calPrev" aria-label="이전 달" data-en-aria="Previous month">‹</button><span id="calTitle"></span><button id="calNext" aria-label="다음 달" data-en-aria="Next month">›</button>
     </div>
-    <div class="wk"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
+    <div class="wk"><div data-en="S">일</div><div data-en="M">월</div><div data-en="T">화</div><div data-en="W">수</div><div data-en="T">목</div><div data-en="F">금</div><div data-en="S">토</div></div>
     <div class="days" id="calDays"></div>
     <div class="extra" id="calExtra"></div>
   </div>
-  <nav class="cal-links"><button class="here" id="calLinkArchive">지난 말씀</button></nav>
+  <nav class="cal-links"><button class="here" id="calLinkArchive" data-en="Past verses">지난 말씀</button></nav>
 </div>
 
 <!-- 지난 말씀: 그날 풀스크린 -->
 <div class="layer" id="viewer"><section class="stage viewer" id="viewStage"></section></div>
 
 <!-- 저장 바텀시트: 크기별 이미지 저장 · 링크 공유 -->
-<div class="layer bsheet" id="export" role="dialog" aria-label="저장">
+<div class="layer bsheet" id="export" role="dialog" aria-label="저장" data-en-aria="Save">
   <div class="panel" id="exportPanel">
     <div class="grab"><i></i></div>
     <div class="pv"><canvas id="pvCanvas" width="360" height="450"></canvas></div>
     <div class="ratios" id="ratios">
-      <button data-r="story">스토리 9:16</button><button data-r="feed">피드 4:5</button><button data-r="wall">배경화면</button>
+      <button data-r="story" data-en="Story 9:16">스토리 9:16</button><button data-r="feed" data-en="Feed 4:5">피드 4:5</button><button data-r="wall" data-en="Wallpaper">배경화면</button>
     </div>
-    <div class="do"><button id="btnExport">이미지 저장</button><button id="btnLink">링크 공유</button></div>
+    <div class="do"><button id="btnExport" data-en="Save image">이미지 저장</button><button id="btnLink" data-en="Share link">링크 공유</button></div>
   </div>
 </div>
 
 <!-- 나눔 바텀시트: 나눔 글 읽기·쓰기 -->
-<div class="layer bsheet" id="share" role="dialog" aria-label="나눔">
+<div class="layer bsheet" id="share" role="dialog" aria-label="나눔" data-en-aria="Reflections">
   <div class="panel" id="sharePanel">
     <div class="grab"><i></i></div>
     <a class="exhibit" id="exhibitInShare" style="display:none" target="_blank" rel="noopener"></a>
@@ -313,35 +317,56 @@
 </div>
 
 <!-- 설정: 글씨 크기 · 알림(준비 중) · 정보 — 오른쪽 맨 아래 톱니 아이콘으로 엶 -->
-<div class="layer" id="settings" role="dialog" aria-label="알림과 정보">
+<div class="layer" id="settings" role="dialog" aria-label="설정" data-en-aria="Settings">
   <div class="box">
-    <div class="head"><h3>설정</h3><button class="x" id="setClose" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button></div>
-    <div class="sec">글씨 크기</div>
-    <p class="fsize-pv" id="fsPreview">여호와는 나의 목자시니 내가 부족함이 없으리로다</p>
-    <div class="fsize" id="fsize">
-      <button data-fs="small" style="font-size:14px">작게</button><button data-fs="medium" style="font-size:15.5px">보통</button><button data-fs="large" style="font-size:17px">크게</button>
+    <div class="head"><h3 data-en="Settings">설정</h3><button class="x" id="setClose" aria-label="닫기" data-en-aria="Close"><svg class="ic"><use href="#i-close"/></svg></button></div>
+    <div class="sec" data-en="Language">언어</div>
+    <div class="fsize" id="langSel">
+      <button data-lang="ko" style="font-size:15.5px">한국어</button><button data-lang="en" style="font-size:15.5px">English</button>
     </div>
-    <div class="sec">알림 <span class="soon">준비 중</span></div>
+    <div class="sec" data-en="Text size">글씨 크기</div>
+    <p class="fsize-pv" id="fsPreview" data-en="The LORD is my shepherd; I shall not want.">여호와는 나의 목자시니 내가 부족함이 없으리로다</p>
+    <div class="fsize" id="fsize">
+      <button data-fs="small" style="font-size:14px" data-en="Small">작게</button><button data-fs="medium" style="font-size:15.5px" data-en="Medium">보통</button><button data-fs="large" style="font-size:17px" data-en="Large">크게</button>
+    </div>
+    <div class="sec"><span data-en="Notifications">알림</span> <span class="soon" data-en="Coming soon">준비 중</span></div>
     <div class="setrow">
-      <div>아침 말씀 알람<small>매일 아침 오늘의 말씀을 알려드려요</small></div>
+      <div data-en="Morning verse alarm<small>Get today's verse every morning</small>">아침 말씀 알람<small>매일 아침 오늘의 말씀을 알려드려요</small></div>
       <div class="toggle" id="tgAlarm"></div>
     </div>
-    <div class="setrow"><div>알람 시간<small>새벽 4시 ~ 오전 11시 30분 사이</small></div><input type="time" id="alarmTime" value="06:30" min="04:00" max="11:30" step="600"></div>
+    <div class="setrow"><div data-en="Alarm time<small>Between 4:00 AM and 11:30 AM</small>">알람 시간<small>새벽 4시 ~ 오전 11시 30분 사이</small></div><input type="time" id="alarmTime" value="06:30" min="04:00" max="11:30" step="600"></div>
     <div class="setrow">
-      <div>아티스트 소식 알림<small>크리스찬 아티스트의 공연·전시 소식</small></div>
+      <div data-en="Artist news<small>Concerts and exhibitions by Christian artists</small>">아티스트 소식 알림<small>크리스찬 아티스트의 공연·전시 소식</small></div>
       <div class="toggle" id="tgArtist"></div>
     </div>
-    <div class="info">
+    <div class="info" data-en="· Morning notifications are <b>coming soon</b>. Set them now and we'll send them at this time once ready.<br>· Notifications work on devices where the app is <b>added to the Home Screen</b>.<br>· Photos: Chae Suho · Korean verses: 개역한글 · English verses: KJV">
       · 아침 알림은 <b>준비 중</b>입니다. 지금 설정해두시면 준비되는 대로 이 시간에 보내드려요.<br>
       · 알림이 시작되면 <b>홈 화면에 추가</b>한 기기에서 받으실 수 있어요.<br>
-      · 사진: 채수호 · 말씀: 개역한글<br>
-      · 문의: lovegod1127@gmail.com<br>· <a href="/about/">앱 소개</a> · <a href="/privacy.html">개인정보처리방침</a>
+      · 사진: 채수호 · 말씀: 개역한글 · 영어 말씀: KJV
     </div>
+    <div class="setbtns">
+      <a class="setbtn" id="btnContact" href="mailto:lovegod1127@gmail.com?subject=%EC%8B%9C%EC%84%A0%20%EB%AC%B8%EC%9D%98" data-en="Contact us">문의하기</a>
+      <a class="setbtn" href="/privacy.html" data-en="Privacy policy">개인정보처리방침</a>
+      <a class="setbtn" href="/about/" data-en="About">앱 소개</a>
+    </div>
+    <p class="contact-mail">lovegod1127@gmail.com</p>
   </div>
 </div>
 
 <div class="menu" id="menu"><div class="box" id="menuBox"></div></div>
 <div class="toast" id="toast" role="status"></div>
+
+<script>
+/* 언어: 설정에서 고름('ko' 기본 / 'en'). 영어면 화면 글자를 data-en 값으로 바꿈. 앱 이름 '시선'은 그대로 */
+(function(){
+  var en = false; try{ en = localStorage.getItem('lang') === 'en'; }catch(e){}
+  window.EN = en;
+  if (!en) return;
+  document.documentElement.lang = 'en';
+  document.querySelectorAll('[data-en]').forEach(function(el){ el.innerHTML = el.getAttribute('data-en'); });
+  document.querySelectorAll('[data-en-aria]').forEach(function(el){ el.setAttribute('aria-label', el.getAttribute('data-en-aria')); });
+})();
+</script>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -352,6 +377,7 @@ import { getMessaging, getToken, onMessage, isSupported }
 import { getFirestore, doc, getDoc, setDoc, deleteDoc, updateDoc, collection, addDoc,
          query, where, orderBy, limit, getDocs, getCountFromServer, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { KJV } from "./kjv.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCuYS1eHvykRe5UKgBM_J1Xq2YxSEf7mdM",
@@ -408,11 +434,14 @@ const RATIOS = {
 
 const $ = id => document.getElementById(id);
 let uid = null;
+/* 언어 — 한국어/영어 문구 고르기 */
+const EN = !!window.EN;
+const L = (ko, en) => EN ? en : ko;
 
 /* 한국 시간 기준 날짜 */
 const kst = () => new Date(Date.now() + 9*3600*1000);
 const todayStr = () => kst().toISOString().slice(0,10);
-const DAYS = ['일','월','화','수','목','금','토'];
+const DAYS = EN ? ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] : ['일','월','화','수','목','금','토'];
 const dowOf = ds => { const [y,m,d] = ds.split('-').map(Number); return new Date(Date.UTC(y, m-1, d)).getUTCDay(); };
 /* "12.16 수" — 가로 한 줄 */
 function shortLabel(ds){
@@ -449,7 +478,9 @@ function toVerse(id, c){
     photoUrl: c.photoUrl || c.baseUrl || null,
     focalPoint: c.focalPoint || null,
     verseKo: c.verseKr || '', referenceKo: c.refKr || '',
-    verseEn: c.verseEn || '', referenceEn: c.refEn || '',
+    // 영어 화면에서 영문이 비어 있으면 장절로 KJV 본문을 찾아 채움 (못 찾으면 한글로 보임)
+    // 한국어 화면은 지금 모습 그대로 (카드에 영문이 있을 때만 아래에 작게)
+    verseEn: c.verseEn || (EN && (KJV[c.refKr] || {}).en) || '', referenceEn: c.refEn || (!c.verseEn && EN && (KJV[c.refKr] || {}).ref) || '',
     theme: c.theme || null, moods: c.moods || [],
     ig: c.igHandle || 'genuine_beautiful',
   };
@@ -488,29 +519,32 @@ function stageHTML(){
     '<img class="photo" alt="" decoding="async">' +
     '<div class="scrim t"></div><div class="scrim b"></div>' +
     '<header class="top"><span class="mark">시선</span><span class="right"><span class="date"></span>' +
-      '<button class="close" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button></span></header>' +
+      '<button class="close" aria-label="' + L('닫기','Close') + '"><svg class="ic"><use href="#i-close"/></svg></button></span></header>' +
     '<div class="install" id="installTip"></div>' +
     '<div class="verse"><p class="note"></p><p class="ko"></p><p class="ref"></p><div class="en"><p class="t"></p><p class="r"></p></div></div>' +
     '<p class="ref-b"></p>' +
-    '<nav class="links"><button data-go="archive">지난 말씀</button></nav>' +
+    '<nav class="links"><button data-go="archive">' + L('지난 말씀','Past verses') + '</button></nav>' +
     '<div class="acts">' +
-      '<button class="amen" aria-label="아멘" aria-pressed="false"><svg class="ic"><use href="#i-heart"/></svg></button>' +
+      '<button class="amen" aria-label="' + L('아멘','Amen') + '" aria-pressed="false"><svg class="ic"><use href="#i-heart"/></svg></button>' +
       '<span class="amen-n"></span>' +
-      '<button class="talk" aria-label="나눔"><svg class="ic"><use href="#i-chat"/></svg></button>' +
-      '<button class="save" aria-label="저장"><svg class="ic"><use href="#i-download"/></svg></button>' +
-      '<button class="gear" aria-label="설정"><svg class="ic"><use href="#i-gear"/></svg></button>' +
+      '<button class="talk" aria-label="' + L('나눔','Reflections') + '"><svg class="ic"><use href="#i-chat"/></svg></button>' +
+      '<button class="save" aria-label="' + L('저장','Save') + '"><svg class="ic"><use href="#i-download"/></svg></button>' +
+      '<button class="gear" aria-label="' + L('설정','Settings') + '"><svg class="ic"><use href="#i-gear"/></svg></button>' +
     '</div>';
 }
 function paintStage(st, ds, v){
   st.querySelector('.date').textContent = shortLabel(ds);
   const q = s => st.querySelector(s);
   q('.note').textContent = '';
-  q('.ko').textContent = v ? v.verseKo : '';
-  q('.ref').textContent = v ? v.referenceKo : '';
-  q('.ref-b').textContent = v ? v.referenceKo : '';
+  // 영어를 골랐으면 영어 말씀을 큰 글씨로 (영어 말씀이 빈 카드는 한글 그대로)
+  const useEn = EN && v && v.verseEn;
+  q('.ko').textContent = v ? (useEn ? v.verseEn : v.verseKo) : '';
+  q('.ko').lang = useEn ? 'en' : 'ko';
+  q('.ref').textContent = v ? (useEn ? (v.referenceEn || v.referenceKo) : v.referenceKo) : '';
+  q('.ref-b').textContent = q('.ref').textContent;
   q('.en .t').textContent = v && v.verseEn ? v.verseEn : '';
   q('.en .r').textContent = v && v.verseEn ? v.referenceEn : '';
-  q('.en').style.display = v && v.verseEn ? '' : 'none';
+  q('.en').style.display = v && v.verseEn && !EN ? '' : 'none';
   st.classList.toggle('en-toggle', UI.english === 'toggle');
   q('.ko').onclick = () => { if (UI.english === 'toggle') st.classList.toggle('en-open'); };
   setPhoto(st, v);
@@ -617,12 +651,13 @@ async function compose(v, W, H){
   // 아래에서부터 쌓기
   const blocks = [];
   x.font = '400 ' + (21 * s) + 'px ' + serif;
-  wrap(x, v.verseKo, maxW).forEach((l, i) => blocks.push({ l, f: x.font, c: PAPER, h: 21 * s * 1.62, gap: 0 }));
+  const useEn = EN && v.verseEn, mainText = useEn ? v.verseEn : v.verseKo, mainRef = useEn ? (v.referenceEn || v.referenceKo) : v.referenceKo;
+  wrap(x, mainText, maxW).forEach((l, i) => blocks.push({ l, f: x.font, c: PAPER, h: 21 * s * 1.62, gap: 0 }));
   const center = UI.verseLayout === 'center';
-  if (v.referenceKo) blocks.push(center
-    ? { l: v.referenceKo, f: '400 ' + (16 * s) + 'px ' + serif, c: PAPER, h: 16 * s * 1.5, gap: 12 * s }
-    : { l: v.referenceKo, f: '400 ' + (13 * s) + 'px ' + sans, c: DIM, h: 13 * s * 1.5, gap: 10 * s });
-  if (v.verseEn && UI.english !== 'toggle'){
+  if (mainRef) blocks.push(center
+    ? { l: mainRef, f: '400 ' + (16 * s) + 'px ' + serif, c: PAPER, h: 16 * s * 1.5, gap: 12 * s }
+    : { l: mainRef, f: '400 ' + (13 * s) + 'px ' + sans, c: DIM, h: 13 * s * 1.5, gap: 10 * s });
+  if (v.verseEn && UI.english !== 'toggle' && !useEn){
     x.font = '400 ' + (13 * s) + 'px ' + serif;
     wrap(x, v.verseEn, maxW).forEach((l, i) => blocks.push({ l, f: x.font, c: DIM, h: 13 * s * 1.6, gap: i ? 0 : 14 * s }));
     if (v.referenceEn) blocks.push({ l: v.referenceEn, f: x.font, c: DIM, h: 13 * s * 1.6, gap: 2 * s });
@@ -659,7 +694,7 @@ async function exportImage(v, ds, ratio){
   a.href = u; a.download = '시선_' + ds + '_' + ratio + '.jpg';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(u), 4000);
-  toast('저장했어요');
+  toast(L('저장했어요','Saved'));
 }
 
 /* ─────────────────────────────────────────────
@@ -671,7 +706,7 @@ function bindAmen(st, v){
   let n = 0, mine = false, busy = false;
   const paint = () => {
     btn.classList.toggle('on', mine); btn.setAttribute('aria-pressed', mine);
-    btn.setAttribute('aria-label', mine ? '아멘 취소' : '아멘');
+    btn.setAttribute('aria-label', mine ? L('아멘 취소','Undo amen') : L('아멘','Amen'));
     num.textContent = (UI.amenCount === 'below' && n) ? n : '';
   };
   const refresh = async () => {
@@ -683,7 +718,7 @@ function bindAmen(st, v){
     }catch(e){}
   };
   btn.onclick = async () => {
-    if (!uid || !key) return toast('잠시 후 다시 눌러주세요');
+    if (!uid || !key) return toast(L('잠시 후 다시 눌러주세요','Please try again in a moment'));
     if (busy) return;
     busy = true;
     const r = doc(db,'cards',key,'amens',uid);
@@ -700,7 +735,7 @@ function bindAmen(st, v){
       refresh();
     }catch(e){
       mine = was; n += mine ? 1 : -1; if (n < 0) n = 0;
-      paint(); toast('처리하지 못했습니다');
+      paint(); toast(L('처리하지 못했습니다','Something went wrong'));
     }finally{ busy = false; }
   };
   paint(); refresh();
@@ -712,7 +747,7 @@ function bindAmen(st, v){
    ───────────────────────────────────────────── */
 const todaySt = $('today');
 todaySt.innerHTML = stageHTML();
-todaySt.querySelector('.mark').insertAdjacentHTML('beforeend', '<span class="tag">하루 한 장, 하루 한 말씀</span>');
+todaySt.querySelector('.mark').insertAdjacentHTML('beforeend', '<span class="tag">' + L('하루 한 장, 하루 한 말씀','One photo, one verse, every day') + '</span>');
 let todayVerse = null;
 paintStage(todaySt, todayStr(), null);
 async function loadToday(){
@@ -720,14 +755,14 @@ async function loadToday(){
     await versesReady;
     todayVerse = resolveVerse(todayStr());
     if (!todayVerse){
-      todaySt.querySelector('.note').innerHTML = '오늘의 말씀을 준비하고 있습니다.<br>조금 뒤에 다시 열어주세요.';
+      todaySt.querySelector('.note').innerHTML = L('오늘의 말씀을 준비하고 있습니다.<br>조금 뒤에 다시 열어주세요.', 'Today\'s verse is being prepared.<br>Please check back a little later.');
       return;
     }
     paintStage(todaySt, todayStr(), todayVerse);
     bindAmen(todaySt, todayVerse);
     markRead(todayStr());
   }catch(e){
-    todaySt.querySelector('.note').innerHTML = '말씀을 불러오지 못했어요.<br>네트워크를 확인해 주세요.';
+    todaySt.querySelector('.note').innerHTML = L('말씀을 불러오지 못했어요.<br>네트워크를 확인해 주세요.', 'Couldn\'t load the verse.<br>Please check your connection.');
   }
 }
 loadToday();
@@ -736,7 +771,7 @@ todaySt.querySelector('.save').onclick = () => { if (todayVerse) openExport(toda
 todaySt.querySelector('.talk').onclick = () => openShare(todayStr(), todayVerse);
 todaySt.querySelector('[data-go="archive"]').onclick = openCalendar;
 if (UI.settingsEntry === 'links'){
-  const b = document.createElement('button'); b.textContent = '알림'; b.onclick = openSettings;
+  const b = document.createElement('button'); b.textContent = L('설정','Settings'); b.onclick = openSettings;
   todaySt.querySelector('.links').appendChild(b);
 }
 
@@ -765,7 +800,7 @@ async function openCalendar(){
 function paintCalendar(){
   const t = todayStr(), first = firstDate();
   const [y, m] = calMonth.split('-').map(Number);
-  $('calTitle').textContent = y + '년 ' + m + '월';
+  $('calTitle').textContent = EN ? new Date(Date.UTC(y, m-1, 1)).toLocaleDateString('en-US', { month:'long', year:'numeric', timeZone:'UTC' }) : y + '년 ' + m + '월';
   const startDow = new Date(Date.UTC(y, m-1, 1)).getUTCDay();
   const len = new Date(Date.UTC(y, m, 0)).getUTCDate();
   let h = '';
@@ -775,7 +810,7 @@ function paintCalendar(){
     const ok = first && ds >= first && ds <= t;   // 아직 안 온 날·말씀 없는 날은 옅게, 탭 막음
     const cls = ['d', ok ? '' : 'off', ds === t ? 'today' : '', ok && readSet.has(ds) ? 'read' : ''].join(' ');
     h += ok
-      ? '<button class="' + cls + '" data-d="' + ds + '" aria-label="' + m + '월 ' + d + '일"><span class="n">' + d + '</span></button>'
+      ? '<button class="' + cls + '" data-d="' + ds + '" aria-label="' + (EN ? new Date(Date.UTC(y, m-1, d)).toLocaleDateString('en-US', { month:'long', day:'numeric', timeZone:'UTC' }) : m + '월 ' + d + '일') + '"><span class="n">' + d + '</span></button>'
       : '<div class="' + cls + '"><span class="n">' + d + '</span></div>';
   }
   $('calDays').innerHTML = h;
@@ -789,7 +824,7 @@ $('calClose').onclick = () => $('cal').classList.remove('on');
 $('calLinkArchive').onclick = () => $('cal').classList.remove('on');
 $('cal').onclick = e => { if (e.target.id === 'cal' || e.target.id === 'calBox') $('cal').classList.remove('on'); };
 if (UI.settingsEntry === 'calendar'){
-  const b = document.createElement('button'); b.textContent = '알림'; b.onclick = openSettings; $('calExtra').appendChild(b);
+  const b = document.createElement('button'); b.textContent = L('설정','Settings'); b.onclick = openSettings; $('calExtra').appendChild(b);
 }
 
 /* 그날 풀스크린 (오늘 화면과 같은 구조) */
@@ -845,24 +880,25 @@ const isTodayShare = () => shareDate === todayStr();
 function openShare(ds, v){
   shareDate = ds || todayStr(); shareVerse = v || todayVerse;
   const [, m, d] = shareDate.split('-').map(Number);
-  $('shareTitle').textContent = isTodayShare() ? '오늘의 나눔' : m + '월 ' + d + '일의 나눔';
+  $('shareTitle').textContent = isTodayShare() ? L('오늘의 나눔', 'Today\'s reflections')
+    : (EN ? 'Reflections · ' + new Date(Date.UTC(2000, m-1, d)).toLocaleDateString('en-US', { month:'long', day:'numeric', timeZone:'UTC' }) : m + '월 ' + d + '일의 나눔');
   $('shareRule').innerHTML = isTodayShare()
-    ? '오늘 말씀에 대한 <b>내 글 하나</b>만 남길 수 있어요. 답글·댓글은 없습니다.'
-    : '지난 날의 나눔은 읽고 <b>함께 아멘</b>만 할 수 있어요. 글은 그날 하루 동안 남길 수 있습니다.';
+    ? L('오늘 말씀에 대한 <b>내 글 하나</b>만 남길 수 있어요. 답글·댓글은 없습니다.', 'You can leave <b>one reflection</b> on today\'s verse. There are no replies or comments.')
+    : L('지난 날의 나눔은 읽고 <b>함께 아멘</b>만 할 수 있어요. 글은 그날 하루 동안 남길 수 있습니다.', 'Past reflections can be read and <b>amen-ed together</b>. Reflections can only be written on that day.');
   $('share').classList.add('on');
   $('sharePanel').style.transform = ''; $('sharePanel').scrollTop = 0;
   loadShares();
 }
 const closeShare = () => $('share').classList.remove('on');
 $('share').onclick = e => { if (e.target.id === 'share') closeShare(); };
-$('btnExport').onclick = () => { if (exportVerse) exportImage(exportVerse, exportDate, ratio).catch(() => toast('저장하지 못했습니다')); };
+$('btnExport').onclick = () => { if (exportVerse) exportImage(exportVerse, exportDate, ratio).catch(() => toast(L('저장하지 못했습니다','Couldn\'t save'))); };
 $('btnLink').onclick = async () => {
   const v = exportVerse;
-  const text = v ? v.verseKo + ' (' + v.referenceKo + ')' : '시선 — 하루 한 장, 하루 한 말씀';
+  const text = v ? (EN && v.verseEn ? v.verseEn + ' (' + (v.referenceEn || v.referenceKo) + ')' : v.verseKo + ' (' + v.referenceKo + ')') : L('시선 — 하루 한 장, 하루 한 말씀', '시선 — One photo, one verse, every day');
   try{
     if (navigator.share) { await navigator.share({ title: '시선', text, url: location.origin + '/' }); return; }
     await navigator.clipboard.writeText(text + '\n' + location.origin + '/');
-    toast('링크를 복사했어요');
+    toast(L('링크를 복사했어요','Link copied'));
   }catch(e){}
 };
 /* 아래로 쓸어내려 닫기 */
@@ -904,7 +940,7 @@ async function loadShares(){
     $('shareList').innerHTML = '';
     if (!rows.length){
       const e = document.createElement('div');
-      e.className = 'quiet'; e.textContent = live ? '아직 다른 나눔이 없어요. 첫 나눔을 남겨보세요.' : '이 날에는 남겨진 나눔이 없어요.';
+      e.className = 'quiet'; e.textContent = live ? L('아직 다른 나눔이 없어요. 첫 나눔을 남겨보세요.', 'No reflections yet. Be the first to leave one.') : L('이 날에는 남겨진 나눔이 없어요.', 'No reflections were left on this day.');
       $('shareList').appendChild(e);
     }
     rows.forEach(d => $('shareList').appendChild(shareEl(d.id, d.data(), false)));
@@ -913,24 +949,24 @@ async function loadShares(){
 function writeBox(){
   const box = document.createElement('div'); box.className = 'write';
   // 순서: 이름 → 내용 → 남기기 (이름은 이 기기에 저장돼 다음에도 채워짐)
-  box.innerHTML = '<input id="wName" maxlength="20" placeholder="표시할 이름">' +
-    '<textarea id="wText" maxlength="500" placeholder="오늘 말씀에 은혜받은 마음을 남겨보세요…"></textarea>' +
-    '<div class="foot"><button id="wSend">남기기</button></div>';
+  box.innerHTML = '<input id="wName" maxlength="20" placeholder="' + L('표시할 이름','Display name') + '">' +
+    '<textarea id="wText" maxlength="500" placeholder="' + L('오늘 말씀에 은혜받은 마음을 남겨보세요…','Share what today\'s verse meant to you…') + '"></textarea>' +
+    '<div class="foot"><button id="wSend">' + L('남기기','Post') + '</button></div>';
   setTimeout(() => {
     $('wName').value = localStorage.getItem('nick') || '';
     $('wSend').onclick = async () => {
       const text = $('wText').value.trim(), nick = ($('wName').value.trim() || '익명').slice(0,20);
-      if (!text) return toast('내용을 입력해 주세요');
-      if (!uid) return toast('잠시 후 다시 시도해 주세요');
+      if (!text) return toast(L('내용을 입력해 주세요','Please write something first'));
+      if (!uid) return toast(L('잠시 후 다시 시도해 주세요','Please try again in a moment'));
       $('wSend').disabled = true;
       try{
         await setDoc(doc(db,'shares', myId()), {
           uid, nickname: nick, text, date: todayStr(), hidden: false, createdAt: serverTimestamp()
         });
         localStorage.setItem('nick', nick);
-        toast('나눔을 남겼어요');
+        toast(L('나눔을 남겼어요','Posted'));
         loadShares();
-      }catch(e){ toast('남기지 못했습니다'); $('wSend').disabled = false; }
+      }catch(e){ toast(L('남기지 못했습니다','Couldn\'t post')); $('wSend').disabled = false; }
     };
   }, 0);
   return box;
@@ -939,23 +975,24 @@ function shareEl(id, s, mine, past){
   const el = document.createElement('div');
   el.className = 'post' + (mine ? ' mine' : '');
   const who = document.createElement('div'); who.className = 'who';
-  who.innerHTML = '<span>' + esc(s.nickname || '익명') + (mine ? ' · 내 나눔' : '') + '</span>';
+  const nick = !s.nickname || s.nickname === '익명' ? L('익명','Anonymous') : s.nickname;
+  who.innerHTML = '<span>' + esc(nick) + (mine ? L(' · 내 나눔',' · Mine') : '') + '</span>';
   const more = document.createElement('span'); more.className = 'more'; more.textContent = '⋯';
-  more.setAttribute('role', 'button'); more.setAttribute('aria-label', mine ? '내 나눔 메뉴' : '신고 메뉴');
+  more.setAttribute('role', 'button'); more.setAttribute('aria-label', mine ? L('내 나눔 메뉴','My reflection menu') : L('신고 메뉴','Report menu'));
   more.onclick = () => mine
-    ? openMenu('내 나눔', [
-        { label: '수정하기', run: () => editShare(id, s) },
-        { label: '삭제하기', warn: true, run: async () => {
-            try{ await deleteDoc(doc(db,'shares',id)); toast('삭제했어요'); loadShares(); }catch(e){ toast('삭제하지 못했습니다'); } } }
+    ? openMenu(L('내 나눔','My reflection'), [
+        { label: L('수정하기','Edit'), run: () => editShare(id, s) },
+        { label: L('삭제하기','Delete'), warn: true, run: async () => {
+            try{ await deleteDoc(doc(db,'shares',id)); toast(L('삭제했어요','Deleted')); loadShares(); }catch(e){ toast(L('삭제하지 못했습니다','Couldn\'t delete')); } } }
       ])
-    : openMenu('이 나눔을', [
-        { label: '신고하기 — 상업·후원 요청', run: () => report(id, '상업/후원 요청') },
-        { label: '신고하기 — 불쾌한 내용', run: () => report(id, '불쾌한 내용') },
-        { label: '신고하기 — 기타', run: () => report(id, '기타') }
+    : openMenu(L('이 나눔을','Report this'), [
+        { label: L('신고하기 — 상업·후원 요청','Report — commercial or donation request'), run: () => report(id, '상업/후원 요청') },
+        { label: L('신고하기 — 불쾌한 내용','Report — offensive content'), run: () => report(id, '불쾌한 내용') },
+        { label: L('신고하기 — 기타','Report — other'), run: () => report(id, '기타') }
       ]);
   if (!(mine && past)) who.appendChild(more);   // 지난 날 내 글은 고치지 않음 (하루 한 글)
   const txt = document.createElement('div'); txt.className = 'txt'; txt.textContent = s.text || '';
-  const pray = document.createElement('div'); pray.className = 'pray off'; pray.textContent = '함께 아멘';
+  const pray = document.createElement('div'); pray.className = 'pray off'; pray.textContent = L('함께 아멘','Amen together');
   pray.setAttribute('role', 'button');
   el.append(who, txt, pray);
   (async () => {
@@ -963,14 +1000,14 @@ function shareEl(id, s, mine, past){
       const c = await getCountFromServer(collection(db,'shares',id,'amens'));
       let n = c.data().count;
       let did = uid ? (await getDoc(doc(db,'shares',id,'amens',uid))).exists() : false;
-      const paint = () => { pray.textContent = '함께 아멘' + (n ? ' ' + n : ''); pray.classList.toggle('off', !did); };
+      const paint = () => { pray.textContent = L('함께 아멘','Amen together') + (n ? ' ' + n : ''); pray.classList.toggle('off', !did); };
       paint();
       pray.onclick = async () => {
-        if (!uid) return toast('잠시 후 다시 눌러주세요');
+        if (!uid) return toast(L('잠시 후 다시 눌러주세요','Please try again in a moment'));
         const r = doc(db,'shares',id,'amens',uid);
         const was = did;
         did = !was; let n2 = n + (did ? 1 : -1); if (n2 < 0) n2 = 0;
-        pray.textContent = '함께 아멘' + (n2 ? ' ' + n2 : '');
+        pray.textContent = L('함께 아멘','Amen together') + (n2 ? ' ' + n2 : '');
         pray.classList.toggle('off', !did);
         if (did){
           pray.classList.remove('pop'); void pray.offsetWidth; pray.classList.add('pop');
@@ -980,12 +1017,12 @@ function shareEl(id, s, mine, past){
           if (was){ await deleteDoc(r); } else { await setDoc(r, { at: serverTimestamp() }); }
           const c2 = await getCountFromServer(collection(db,'shares',id,'amens'));
           n = c2.data().count;
-          pray.textContent = '함께 아멘' + (n ? ' ' + n : '');
+          pray.textContent = L('함께 아멘','Amen together') + (n ? ' ' + n : '');
         }catch(e){
           did = was;
-          pray.textContent = '함께 아멘' + (n ? ' ' + n : '');
+          pray.textContent = L('함께 아멘','Amen together') + (n ? ' ' + n : '');
           pray.classList.toggle('off', !did);
-          toast('처리하지 못했습니다');
+          toast(L('처리하지 못했습니다','Something went wrong'));
         }
       };
     }catch(e){}
@@ -997,15 +1034,15 @@ function editShare(id, s){
   $('myShareBox').innerHTML = ''; $('myShareBox').appendChild(box);
   setTimeout(() => {
     $('wText').value = s.text || ''; $('wName').value = s.nickname || '';
-    $('wSend').textContent = '수정하기';
+    $('wSend').textContent = L('수정하기','Save changes');
   }, 10);
 }
 async function report(shareId, reason){
-  if (!uid) return toast('잠시 후 다시 시도해 주세요');
+  if (!uid) return toast(L('잠시 후 다시 시도해 주세요','Please try again in a moment'));
   try{
     await addDoc(collection(db,'reports'), { shareId, reporterUid: uid, reason, createdAt: serverTimestamp() });
-    toast('신고했습니다. 운영자가 확인합니다');
-  }catch(e){ toast('신고하지 못했습니다'); }
+    toast(L('신고했습니다. 운영자가 확인합니다','Reported. Our team will review it.'));
+  }catch(e){ toast(L('신고하지 못했습니다','Couldn\'t report')); }
 }
 
 /* 전시(아티스트) 링크 — 자리는 미결정 (UI.exhibitLink) */
@@ -1016,7 +1053,7 @@ if (UI.exhibitLink){
       if (q.empty) return;
       const a = q.docs[0].data();
       const el = document.createElement('a');
-      el.textContent = '전시 · ' + (a.title || '') + ' ›';
+      el.textContent = L('전시 · ','Exhibition · ') + (a.title || '') + ' ›';
       el.target = '_blank'; el.rel = 'noopener';
       if (a.linkUrl) el.href = a.linkUrl;
       if (UI.exhibitLink === 'share'){ const s = $('exhibitInShare'); s.textContent = el.textContent; if (a.linkUrl) s.href = a.linkUrl; s.style.display = 'block'; }
@@ -1041,6 +1078,13 @@ function applyFont(k){
   localStorage.setItem('fontSize', k);
 }
 applyFont(localStorage.getItem('fontSize') || 'large');
+/* 언어 — 고르면 이 휴대폰에 기억하고 화면을 새로 그림 (설정 창은 다시 열어 둠) */
+$('langSel').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.lang === (EN ? 'en' : 'ko')));
+$('langSel').onclick = e => {
+  const b = e.target.closest('[data-lang]'); if (!b || (b.dataset.lang === 'en') === EN) return;
+  localStorage.setItem('lang', b.dataset.lang); sessionStorage.setItem('reopenSettings', '1'); location.reload();
+};
+if (sessionStorage.getItem('reopenSettings')){ sessionStorage.removeItem('reopenSettings'); openSettings(); }
 $('fsize').onclick = e => { const b = e.target.closest('[data-fs]'); if (b) applyFont(b.dataset.fs); };
 $('setClose').onclick = () => $('settings').classList.remove('on');
 
@@ -1067,12 +1111,12 @@ let fcmToken = null;
 async function enablePush(){
   if (!PUSH_ENABLED) return null;      // 준비 중 — 알림 권한을 요청하지 않습니다
   try{
-    if (!(await isSupported())) { toast('이 브라우저는 알림을 지원하지 않아요'); return null; }
+    if (!(await isSupported())) { toast(L('이 브라우저는 알림을 지원하지 않아요','This browser doesn\'t support notifications')); return null; }
     if (!('Notification' in window)) return null;
     let perm = Notification.permission;
     if (perm === 'default') perm = await Notification.requestPermission();
     if (perm !== 'granted'){
-      toast(perm === 'denied' ? '브라우저 설정에서 알림을 허용해 주세요' : '알림이 켜지지 않았어요');
+      toast(perm === 'denied' ? L('브라우저 설정에서 알림을 허용해 주세요','Please allow notifications in your browser settings') : L('알림이 켜지지 않았어요','Notifications weren\'t turned on'));
       return null;
     }
     const swReg = await navigator.serviceWorker.register('/firebase-messaging-sw.js', { scope: '/firebase-cloud-messaging-push-scope' });
@@ -1080,7 +1124,7 @@ async function enablePush(){
     const t = await getToken(messaging, { vapidKey: VAPID, serviceWorkerRegistration: swReg });
     if (t){
       fcmToken = t;
-      onMessage(messaging, p => { const d = p.data || {}; toast(d.title || '오늘의 말씀이 도착했어요'); });
+      onMessage(messaging, p => { const d = p.data || {}; toast(d.title || L('오늘의 말씀이 도착했어요','Today\'s verse has arrived')); });
       return t;
     }
   }catch(e){ console.warn('push', e); }
@@ -1133,7 +1177,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
   var seen = false; try{ seen = !!localStorage.getItem('introSeen'); }catch(e){}
   var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
   if (!/iPad|iPhone|iPod/.test(navigator.userAgent||'')) {
-    var s = document.querySelector('#introShare span'); if (s) s.innerHTML = '브라우저 <b>메뉴(⋮)</b>를 누르고';
+    var s = document.querySelector('#introShare span'); if (s) s.innerHTML = window.EN ? 'Open the browser <b>menu (⋮)</b>' : '브라우저 <b>메뉴(⋮)</b>를 누르고';
   }
   if (isStandalone) { var st = $('introSteps'); if (st) st.style.display = 'none'; }
   var close = function(){ el.classList.add('hide'); try{ localStorage.setItem('introSeen','1'); }catch(e){} };
@@ -1155,28 +1199,31 @@ function paintTip(){
   if (standalone) { el.classList.remove('on'); return; }
   if (isKakao){
     el.className = 'install on';
-    el.innerHTML = '지금 <b>카카오톡 안에서</b> 보고 계세요. 홈 화면에 추가하려면 오른쪽 위 <b>⋯</b> → ' +
-      '<b>다른 브라우저로 열기</b>를 눌러주세요.<br>' +
-      '<button class="go" id="copyLink">주소 복사하기</button>';
+    el.innerHTML = window.EN
+      ? 'You\'re viewing this <b>inside KakaoTalk</b>. To add it to your Home Screen, tap <b>⋯</b> at the top right → <b>Open in another browser</b>.<br><button class="go" id="copyLink">Copy link</button>'
+      : '지금 <b>카카오톡 안에서</b> 보고 계세요. 홈 화면에 추가하려면 오른쪽 위 <b>⋯</b> → ' +
+        '<b>다른 브라우저로 열기</b>를 눌러주세요.<br>' +
+        '<button class="go" id="copyLink">주소 복사하기</button>';
     setTimeout(() => { const b = $('copyLink'); if (b) b.onclick = async (ev) => {
       ev.stopPropagation();
-      try{ await navigator.clipboard.writeText(location.origin + '/'); window.toast('주소를 복사했어요'); }catch(e){}
+      try{ await navigator.clipboard.writeText(location.origin + '/'); window.toast(window.EN ? 'Link copied' : '주소를 복사했어요'); }catch(e){}
     }; }, 0);
     return;
   }
   if (localStorage.getItem('tipShown')) return;
   el.className = 'install on';
   if (deferredPrompt){
-    el.innerHTML = '<b>홈 화면에 추가</b>하면 매일 아침 오늘의 한 장이 도착해요.<br><button class="go" id="doInstall">앱으로 설치하기</button>';
+    el.innerHTML = window.EN ? '<b>Add to Home Screen</b> to get today\'s photo every morning.<br><button class="go" id="doInstall">Install app</button>'
+      : '<b>홈 화면에 추가</b>하면 매일 아침 오늘의 한 장이 도착해요.<br><button class="go" id="doInstall">앱으로 설치하기</button>';
     setTimeout(() => { const b = $('doInstall'); if (b) b.onclick = async (ev) => {
       ev.stopPropagation(); deferredPrompt.prompt();
       try{ await deferredPrompt.userChoice; }catch(e){}
       deferredPrompt = null; el.classList.remove('on'); localStorage.setItem('tipShown','1');
     }; }, 0);
   } else if (isIOS){
-    el.innerHTML = '<b>매일 아침 받아보려면</b> 아래 <b>공유 버튼</b> → <b>홈 화면에 추가</b>';
+    el.innerHTML = window.EN ? '<b>To get it every morning:</b> <b>Share button</b> below → <b>Add to Home Screen</b>' : '<b>매일 아침 받아보려면</b> 아래 <b>공유 버튼</b> → <b>홈 화면에 추가</b>';
   } else {
-    el.innerHTML = '<b>매일 아침 받아보려면</b> 브라우저 메뉴(⋮) → <b>홈 화면에 추가</b>';
+    el.innerHTML = window.EN ? '<b>To get it every morning:</b> browser menu (⋮) → <b>Add to Home Screen</b>' : '<b>매일 아침 받아보려면</b> 브라우저 메뉴(⋮) → <b>홈 화면에 추가</b>';
   }
   el.onclick = () => { el.classList.remove('on'); localStorage.setItem('tipShown','1'); };
 }
