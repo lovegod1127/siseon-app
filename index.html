@@ -86,7 +86,7 @@
   .stage.viewer .links [data-go="archive"],.cal-links .here{color:var(--paper)}
 
   .stage .acts{position:absolute;right:calc(var(--side) - 8px);bottom:calc(var(--sb) + 66px);display:flex;flex-direction:column;align-items:center;gap:10px}
-  .stage .save{width:52px;height:52px;display:flex;align-items:center;justify-content:center;color:var(--paper)}
+  .stage .save,.stage .talk{width:52px;height:52px;display:flex;align-items:center;justify-content:center;color:var(--paper)}
   .stage .amen{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;
     border:1px solid rgba(247,243,236,.55);background:rgba(14,26,22,.28);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
     color:var(--paper);transition:transform .15s,border-color .2s,background .2s,color .2s}
@@ -140,24 +140,24 @@
   #viewer{z-index:45}
 
   /* 나눔 바텀시트 */
-  #share{z-index:50;background:rgba(0,0,0,.38)}
-  #share .panel{word-break:keep-all;position:absolute;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;max-height:90dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  .bsheet{z-index:50;background:rgba(0,0,0,.38)}
+  .bsheet .panel{word-break:keep-all;position:absolute;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;max-height:90dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;
     background:var(--ink);border-radius:18px 18px 0 0;padding:6px 20px calc(var(--sb) + 22px);transition:transform .25s ease}
   @keyframes sheetUp{from{transform:translateY(40%)}to{transform:none}}
-  #share.on .panel{animation:sheetUp .28s cubic-bezier(.22,.9,.3,1)}
-  #share .grab{height:24px;display:flex;align-items:center;justify-content:center}
-  #share .grab i{width:38px;height:4px;border-radius:2px;background:rgba(247,243,236,.28)}
-  #share .pv{display:flex;justify-content:center;margin:4px 0 14px}
-  #share .pv canvas{display:block;height:min(44dvh,380px);width:auto;max-width:100%;border-radius:6px;background:#13231e}
-  #share .ratios{display:flex;justify-content:center;gap:4px;margin-bottom:10px}
-  #share .ratios button{min-height:44px;padding:0 12px;font-size:13.5px;color:var(--paper-dim);border-bottom:1px solid transparent}
-  #share .ratios button.on{color:var(--paper);border-bottom-color:var(--gold)}
-  #share .do{display:flex;gap:10px}
-  #share .do button{flex:1;min-height:48px;border-radius:12px;border:1px solid rgba(247,243,236,.3);font-size:14.5px;color:var(--paper)}
-  #share .do button:first-child{background:var(--paper);color:var(--ink);border-color:var(--paper)}
-  #share .exhibit{display:block;text-align:center;margin-top:10px;min-height:44px;line-height:44px;font-size:13px;color:var(--paper-dim);text-decoration:none}
-  #share hr{border:none;border-top:1px solid rgba(247,243,236,.12);margin:22px 0 16px}
-  #share h5{font-family:var(--serif);font-size:16px;font-weight:400;margin-bottom:4px}
+  .bsheet.on .panel{animation:sheetUp .28s cubic-bezier(.22,.9,.3,1)}
+  .bsheet .grab{height:24px;display:flex;align-items:center;justify-content:center}
+  .bsheet .grab i{width:38px;height:4px;border-radius:2px;background:rgba(247,243,236,.28)}
+  .bsheet .pv{display:flex;justify-content:center;margin:4px 0 14px}
+  .bsheet .pv canvas{display:block;height:min(44dvh,380px);width:auto;max-width:100%;border-radius:6px;background:#13231e}
+  .bsheet .ratios{display:flex;justify-content:center;gap:4px;margin-bottom:10px}
+  .bsheet .ratios button{min-height:44px;padding:0 12px;font-size:13.5px;color:var(--paper-dim);border-bottom:1px solid transparent}
+  .bsheet .ratios button.on{color:var(--paper);border-bottom-color:var(--gold)}
+  .bsheet .do{display:flex;gap:10px}
+  .bsheet .do button{flex:1;min-height:48px;border-radius:12px;border:1px solid rgba(247,243,236,.3);font-size:14.5px;color:var(--paper)}
+  .bsheet .do button:first-child{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+  .bsheet .exhibit{display:block;text-align:center;margin-top:10px;min-height:44px;line-height:44px;font-size:13px;color:var(--paper-dim);text-decoration:none}
+  .bsheet hr{border:none;border-top:1px solid rgba(247,243,236,.12);margin:22px 0 16px}
+  .bsheet h5{font-family:var(--serif);font-size:16px;font-weight:400;margin-bottom:4px}
   .rule{font-size:12px;color:var(--paper-dim);margin-bottom:12px}
   .write{padding:4px 0 0;margin-bottom:12px}
   .write textarea{width:100%;border:none;outline:none;resize:none;font-family:var(--sans);font-size:14px;line-height:1.7;min-height:64px;color:var(--paper);background:transparent}
@@ -233,6 +233,7 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v10.5M7.8 10.5 12 14.7l4.2-4.2M4.5 15.5v2.8A1.7 1.7 0 0 0 6.2 20h11.6a1.7 1.7 0 0 0 1.7-1.7v-2.8"/></symbol>
   <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19.6s-7.2-4.4-7.2-9.8A4.1 4.1 0 0 1 12 7.2a4.1 4.1 0 0 1 7.2 2.6c0 5.4-7.2 9.8-7.2 9.8z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v6.5a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5v-3.5h.5A2.5 2.5 0 0 1 5 13z"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3.5v11M8.3 7.2 12 3.5l3.7 3.7M5.5 12.5v6a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-6"/></symbol>
   <symbol id="i-plus-sq" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.5v7M8.5 12h7"/></symbol>
@@ -271,23 +272,29 @@
     <div class="days" id="calDays"></div>
     <div class="extra" id="calExtra"></div>
   </div>
-  <nav class="cal-links"><button class="here" id="calLinkArchive">지난 말씀</button><button id="calLinkShare">나눔</button></nav>
+  <nav class="cal-links"><button class="here" id="calLinkArchive">지난 말씀</button></nav>
 </div>
 
 <!-- 지난 말씀: 그날 풀스크린 -->
 <div class="layer" id="viewer"><section class="stage viewer" id="viewStage"></section></div>
 
-<!-- 나눔 바텀시트 -->
-<div class="layer" id="share" role="dialog" aria-label="나눔">
-  <div class="panel" id="sharePanel">
+<!-- 저장 바텀시트: 크기별 이미지 저장 · 링크 공유 -->
+<div class="layer bsheet" id="export" role="dialog" aria-label="저장">
+  <div class="panel" id="exportPanel">
     <div class="grab"><i></i></div>
     <div class="pv"><canvas id="pvCanvas" width="360" height="450"></canvas></div>
     <div class="ratios" id="ratios">
       <button data-r="story">스토리 9:16</button><button data-r="feed">피드 4:5</button><button data-r="wall">배경화면</button>
     </div>
     <div class="do"><button id="btnExport">이미지 저장</button><button id="btnLink">링크 공유</button></div>
+  </div>
+</div>
+
+<!-- 나눔 바텀시트: 나눔 글 읽기·쓰기 -->
+<div class="layer bsheet" id="share" role="dialog" aria-label="나눔">
+  <div class="panel" id="sharePanel">
+    <div class="grab"><i></i></div>
     <a class="exhibit" id="exhibitInShare" style="display:none" target="_blank" rel="noopener"></a>
-    <hr>
     <h5 id="shareTitle">오늘의 나눔</h5>
     <div class="rule" id="shareRule">오늘 말씀에 대한 <b>내 글 하나</b>만 남길 수 있어요. 답글·댓글은 없습니다.</div>
     <div id="myShareBox"></div>
@@ -468,11 +475,12 @@ function stageHTML(){
     '<div class="install" id="installTip"></div>' +
     '<div class="verse"><p class="note"></p><p class="ko"></p><p class="ref"></p><div class="en"><p class="t"></p><p class="r"></p></div></div>' +
     '<p class="ref-b"></p>' +
-    '<nav class="links"><button data-go="archive">지난 말씀</button><button data-go="share">나눔</button></nav>' +
+    '<nav class="links"><button data-go="archive">지난 말씀</button></nav>' +
     '<div class="acts">' +
-      '<button class="save" aria-label="저장"><svg class="ic"><use href="#i-download"/></svg></button>' +
       '<button class="amen" aria-label="아멘" aria-pressed="false"><svg class="ic"><use href="#i-heart"/></svg></button>' +
       '<span class="amen-n"></span>' +
+      '<button class="talk" aria-label="나눔"><svg class="ic"><use href="#i-chat"/></svg></button>' +
+      '<button class="save" aria-label="저장"><svg class="ic"><use href="#i-download"/></svg></button>' +
     '</div>';
 }
 function paintStage(st, ds, v){
@@ -703,12 +711,10 @@ async function loadToday(){
   }
 }
 loadToday();
-todaySt.querySelector('.save').onclick = () => {
-  if (!todayVerse) return;
-  exportImage(todayVerse, todayStr(), localStorage.getItem('ratio') || DEFAULT_RATIO).catch(() => toast('저장하지 못했습니다'));
-};
+// 오른쪽 세로 줄: 하트(아멘) → 말풍선(나눔 글) → 저장(크기별 이미지 저장·링크 공유)
+todaySt.querySelector('.save').onclick = () => { if (todayVerse) openExport(todayStr(), todayVerse); };
+todaySt.querySelector('.talk').onclick = () => openShare(todayStr(), todayVerse);
 todaySt.querySelector('[data-go="archive"]').onclick = openCalendar;
-todaySt.querySelector('[data-go="share"]').onclick = () => openShare(todayStr(), todayVerse);
 if (UI.settingsEntry === 'links'){
   const b = document.createElement('button'); b.textContent = '알림'; b.onclick = openSettings;
   todaySt.querySelector('.links').appendChild(b);
@@ -761,7 +767,6 @@ $('calPrev').onclick = () => { calMonth = ymAdd(calMonth, -1); paintCalendar(); 
 $('calNext').onclick = () => { calMonth = ymAdd(calMonth, 1); paintCalendar(); };
 $('calClose').onclick = () => $('cal').classList.remove('on');
 $('calLinkArchive').onclick = () => $('cal').classList.remove('on');
-$('calLinkShare').onclick = () => openShare(todayStr(), todayVerse);
 $('cal').onclick = e => { if (e.target.id === 'cal' || e.target.id === 'calBox') $('cal').classList.remove('on'); };
 if (UI.settingsEntry === 'calendar'){
   const b = document.createElement('button'); b.textContent = '알림'; b.onclick = openSettings; $('calExtra').appendChild(b);
@@ -773,7 +778,7 @@ viewSt.innerHTML = stageHTML();
 viewSt.querySelector('.install').remove();
 // 그날 화면에서도 '지난 말씀 · 나눔' 줄 유지: 지난 말씀 → 달력으로, 나눔 → 그 날짜의 나눔
 viewSt.querySelector('[data-go="archive"]').onclick = () => { $('viewer').classList.remove('on'); paintCalendar(); };
-viewSt.querySelector('[data-go="share"]').onclick = () => openShare(viewDate, viewVerse);
+viewSt.querySelector('.talk').onclick = () => openShare(viewDate, viewVerse);
 let viewVerse = null, viewDate = null;
 function openViewer(ds){
   viewVerse = resolveVerse(ds); viewDate = ds;
@@ -784,20 +789,17 @@ function openViewer(ds){
   $('viewer').classList.add('on');
 }
 viewSt.querySelector('.close').onclick = () => { $('viewer').classList.remove('on'); paintCalendar(); };
-viewSt.querySelector('.save').onclick = () => {
-  if (!viewVerse) return;
-  exportImage(viewVerse, viewDate, localStorage.getItem('ratio') || DEFAULT_RATIO).catch(() => toast('저장하지 못했습니다'));
-};
+viewSt.querySelector('.save').onclick = () => { if (viewVerse) openExport(viewDate, viewVerse); };
 
 /* ─────────────────────────────────────────────
    나눔 — 바텀시트
    ───────────────────────────────────────────── */
 let ratio = localStorage.getItem('ratio') || DEFAULT_RATIO;
 async function paintPreview(){
-  if (!shareVerse) return;
+  if (!exportVerse) return;
   const [W, H] = RATIOS[ratio]();
   const pw = 540, ph = Math.round(pw * H / W);
-  const src = await compose(shareVerse, pw, ph);
+  const src = await compose(exportVerse, pw, ph);
   const pv = $('pvCanvas'); pv.width = pw; pv.height = ph;
   pv.getContext('2d').drawImage(src, 0, 0);
 }
@@ -806,6 +808,17 @@ $('ratios').onclick = e => {
   const b = e.target.closest('[data-r]'); if (!b) return;
   ratio = b.dataset.r; localStorage.setItem('ratio', ratio); paintRatios(); paintPreview();
 };
+/* 저장 시트 — 보고 있는 날짜의 카드 */
+let exportDate = null, exportVerse = null;
+function openExport(ds, v){
+  exportDate = ds; exportVerse = v;
+  $('export').classList.add('on');
+  $('exportPanel').style.transform = ''; $('exportPanel').scrollTop = 0;
+  paintRatios(); paintPreview();
+}
+const closeExport = () => $('export').classList.remove('on');
+$('export').onclick = e => { if (e.target.id === 'export') closeExport(); };
+
 /* 나눔 시트는 '보고 있는 날짜' 기준: 오늘 화면이면 오늘, 지난 날 화면이면 그 날 */
 let shareDate = null, shareVerse = null;
 const isTodayShare = () => shareDate === todayStr();
@@ -818,13 +831,13 @@ function openShare(ds, v){
     : '지난 날의 나눔은 읽고 <b>함께 아멘</b>만 할 수 있어요. 글은 그날 하루 동안 남길 수 있습니다.';
   $('share').classList.add('on');
   $('sharePanel').style.transform = ''; $('sharePanel').scrollTop = 0;
-  paintRatios(); paintPreview(); loadShares();
+  loadShares();
 }
 const closeShare = () => $('share').classList.remove('on');
 $('share').onclick = e => { if (e.target.id === 'share') closeShare(); };
-$('btnExport').onclick = () => { if (shareVerse) exportImage(shareVerse, shareDate, ratio).catch(() => toast('저장하지 못했습니다')); };
+$('btnExport').onclick = () => { if (exportVerse) exportImage(exportVerse, exportDate, ratio).catch(() => toast('저장하지 못했습니다')); };
 $('btnLink').onclick = async () => {
-  const v = shareVerse;
+  const v = exportVerse;
   const text = v ? v.verseKo + ' (' + v.referenceKo + ')' : '시선 — 하루 한 장, 하루 한 말씀';
   try{
     if (navigator.share) { await navigator.share({ title: '시선', text, url: location.origin + '/' }); return; }
@@ -833,8 +846,8 @@ $('btnLink').onclick = async () => {
   }catch(e){}
 };
 /* 아래로 쓸어내려 닫기 */
-(() => {
-  const p = $('sharePanel'); let y0 = null, dy = 0;
+function bindSwipe(p, close){
+  let y0 = null, dy = 0;
   p.addEventListener('touchstart', e => { y0 = p.scrollTop <= 0 ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
   p.addEventListener('touchmove', e => {
     if (y0 === null) return;
@@ -844,10 +857,12 @@ $('btnLink').onclick = async () => {
   p.addEventListener('touchend', () => {
     if (y0 === null) return;
     p.style.transition = ''; y0 = null;
-    if (dy > 90){ p.style.transform = 'translateY(100%)'; setTimeout(closeShare, 200); }
+    if (dy > 90){ p.style.transform = 'translateY(100%)'; setTimeout(close, 200); }
     else p.style.transform = '';
   });
-})();
+}
+bindSwipe($('sharePanel'), closeShare);
+bindSwipe($('exportPanel'), closeExport);
 
 /* 나눔 글 — 하루 한 글 · 답글 없음 · 함께 아멘 · 신고/숨김 (기존 그대로) */
 const myId = () => todayStr() + '__' + uid;
