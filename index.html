@@ -62,9 +62,10 @@
 
   .stage .verse{position:absolute;left:var(--side);right:calc(var(--side) + 62px);bottom:calc(var(--sb) + 66px);
     text-shadow:0 1px 3px rgba(0,0,0,.28)}
-  .stage .ko{font-family:var(--serif);font-size:22px;line-height:1.62;color:var(--paper);word-break:keep-all;overflow-wrap:anywhere}
-  .stage .ref{margin-top:10px;font-size:13.5px;color:var(--paper-dim);letter-spacing:.02em}
-  .stage .en{margin-top:14px;font-family:var(--serif);font-size:13.5px;line-height:1.6;color:var(--paper-dim)}
+  /* 글씨 크기: 설정에서 고름 (--vs: 크게 1 / 보통 .9 / 작게 .8) */
+  .stage .ko{font-family:var(--serif);font-size:calc(22px * var(--vs,1));line-height:1.62;color:var(--paper);word-break:keep-all;overflow-wrap:anywhere}
+  .stage .ref{margin-top:10px;font-size:calc(13.5px * var(--vs,1));color:var(--paper-dim);letter-spacing:.02em}
+  .stage .en{margin-top:14px;font-family:var(--serif);font-size:calc(13.5px * var(--vs,1));line-height:1.6;color:var(--paper-dim)}
   .stage .en .r{margin-top:4px}
   .stage.en-toggle .en{display:none}
   .stage.en-toggle.en-open .en{display:block}
@@ -73,10 +74,10 @@
   /* 말씀 가운데 시안 (UI.verseLayout = 'center') */
   .layout-center .stage .verse{left:var(--side);right:var(--side);bottom:auto;top:50%;transform:translateY(-50%);text-align:left}
   /* 가운데 시안: 출처는 말씀 바로 아래, 조금 크게 */
-  .layout-center .stage .verse .ref{margin-top:12px;font-family:var(--serif);font-size:18px;letter-spacing:.02em;color:var(--paper)}
+  .layout-center .stage .verse .ref{margin-top:12px;font-family:var(--serif);font-size:calc(18px * var(--vs,1));letter-spacing:.02em;color:var(--paper)}
   /* 휴대폰 기준 크기 (컴퓨터처럼 넓은 화면은 위 크기 그대로) */
   @media (max-width:480px){
-    .stage .ko{font-size:19px;line-height:1.65}
+    .stage .ko{font-size:calc(19px * var(--vs,1));line-height:1.65}
   }
   .stage .ref-b{display:none}
   .layout-center .stage .scrim.b{height:100%;background:linear-gradient(rgba(var(--scrim-rgb),calc(var(--scrim-bot,.62)*.5)),rgba(var(--scrim-rgb),calc(var(--scrim-bot,.62)*.68)) 50%,rgba(var(--scrim-rgb),calc(var(--scrim-bot,.62)*.9)))}
@@ -86,9 +87,9 @@
   .stage.viewer .links [data-go="archive"],.cal-links .here{color:var(--paper)}
 
   /* 하트·말풍선·저장: 화면 아래쪽에 붙여서, 간격 좁게. 아이콘은 작아도 누르는 범위는 52px */
-  /* 눈에 보이는 저장 아이콘(받침선)과 '지난 말씀' 글씨의 아랫선을 맞춤 */
-  .stage .acts{position:absolute;right:calc(var(--side) - 14px);bottom:calc(var(--sb) + 9px);display:flex;flex-direction:column;align-items:center;gap:0}
-  .stage .save,.stage .talk{width:52px;height:52px;display:flex;align-items:center;justify-content:center;color:var(--paper)}
+  /* 눈에 보이는 맨 아래 아이콘(설정)과 '지난 말씀' 글씨의 아랫선을 맞춤 */
+  .stage .acts{position:absolute;right:calc(var(--side) - 14px);bottom:calc(var(--sb) + 11px);display:flex;flex-direction:column;align-items:center;gap:0}
+  .stage .save,.stage .talk,.stage .gear{width:52px;height:52px;display:flex;align-items:center;justify-content:center;color:var(--paper)}
   .stage .amen{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;
     color:var(--paper);transition:transform .15s,color .2s}
   .stage .amen:active{transform:scale(.92)}
@@ -192,6 +193,12 @@
   .toggle::after{content:'';position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:var(--paper);transition:.15s}
   .toggle.off{background:rgba(247,243,236,.2)}
   .toggle.off::after{right:calc(100% - 25px)}
+  #settings .sec{font-size:12px;color:var(--paper-dim);margin:18px 0 2px;letter-spacing:.04em}
+  #settings .soon{font-size:11px;color:var(--gold);border:1px solid rgba(201,168,106,.5);border-radius:8px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+  .fsize{display:flex;gap:6px;padding:12px 0 14px;border-bottom:1px solid rgba(247,243,236,.1)}
+  .fsize button{flex:1;min-height:48px;border-radius:10px;border:1px solid rgba(247,243,236,.2);font-family:var(--serif);color:var(--paper-dim)}
+  .fsize button.on{border-color:var(--gold);color:var(--paper)}
+  .fsize-pv{font-family:var(--serif);color:var(--paper);line-height:1.6;padding:12px 0 2px;word-break:keep-all}
   #settings .info{font-size:12px;color:var(--paper-dim);line-height:1.9;margin-top:16px}
   #settings .info a{color:var(--paper)}
 
@@ -236,6 +243,7 @@
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v10.5M7.8 10.5 12 14.7l4.2-4.2M4.5 15.5v2.8A1.7 1.7 0 0 0 6.2 20h11.6a1.7 1.7 0 0 0 1.7-1.7v-2.8"/></symbol>
   <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19.6s-7.2-4.4-7.2-9.8A4.1 4.1 0 0 1 12 7.2a4.1 4.1 0 0 1 7.2 2.6c0 5.4-7.2 9.8-7.2 9.8z"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v6.5a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5v-3.5h.5A2.5 2.5 0 0 1 5 13z"/></symbol>
+  <symbol id="i-gear" viewBox="-1.5 -1.5 27 27"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3.5v11M8.3 7.2 12 3.5l3.7 3.7M5.5 12.5v6a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-6"/></symbol>
   <symbol id="i-plus-sq" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.5v7M8.5 12h7"/></symbol>
@@ -304,10 +312,16 @@
   </div>
 </div>
 
-<!-- 알림·정보 (들어가는 곳 미결정: UI.settingsEntry) -->
+<!-- 설정: 글씨 크기 · 알림(준비 중) · 정보 — 오른쪽 맨 아래 톱니 아이콘으로 엶 -->
 <div class="layer" id="settings" role="dialog" aria-label="알림과 정보">
   <div class="box">
-    <div class="head"><h3>알림</h3><button class="x" id="setClose" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button></div>
+    <div class="head"><h3>설정</h3><button class="x" id="setClose" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button></div>
+    <div class="sec">글씨 크기</div>
+    <p class="fsize-pv" id="fsPreview">여호와는 나의 목자시니 내가 부족함이 없으리로다</p>
+    <div class="fsize" id="fsize">
+      <button data-fs="small" style="font-size:14px">작게</button><button data-fs="medium" style="font-size:15.5px">보통</button><button data-fs="large" style="font-size:17px">크게</button>
+    </div>
+    <div class="sec">알림 <span class="soon">준비 중</span></div>
     <div class="setrow">
       <div>아침 말씀 알람<small>매일 아침 오늘의 말씀을 알려드려요</small></div>
       <div class="toggle" id="tgAlarm"></div>
@@ -366,7 +380,8 @@ const PUSH_ENABLED = false;
 const UI = {
   // TODO(미결정) 아멘 수 표시 — 'hidden': 숫자 없음 / 'below': 아멘 버튼 바로 아래 작은 숫자
   amenCount: 'hidden',
-  // TODO(미결정) 알림 설정 들어가는 곳 — null: 아직 없음 / 'links': 아래 '지난 말씀 · 나눔' 옆 '알림' 링크 / 'calendar': 달력 아래 '알림' 링크
+  // 설정(글씨 크기·알림·정보)은 오른쪽 맨 아래 톱니 아이콘으로 들어감 (수호 님 결정 2026-12-22)
+  // 아래 값으로 추가 입구를 더 둘 수 있음 — null: 없음 / 'links': '지난 말씀' 옆 / 'calendar': 달력 아래
   settingsEntry: null,
   // TODO(미결정) 전시 링크 자리 — null: 안 보임 / 'share': 나눔 시트 안 / 'calendar': 달력 아래
   exhibitLink: null,
@@ -483,6 +498,7 @@ function stageHTML(){
       '<span class="amen-n"></span>' +
       '<button class="talk" aria-label="나눔"><svg class="ic"><use href="#i-chat"/></svg></button>' +
       '<button class="save" aria-label="저장"><svg class="ic"><use href="#i-download"/></svg></button>' +
+      '<button class="gear" aria-label="설정"><svg class="ic"><use href="#i-gear"/></svg></button>' +
     '</div>';
 }
 function paintStage(st, ds, v){
@@ -1013,6 +1029,19 @@ if (UI.exhibitLink){
    알림 설정 (기존 그대로 — 들어가는 곳만 미결정)
    ───────────────────────────────────────────── */
 function openSettings(){ $('cal').classList.remove('on'); $('settings').classList.add('on'); }
+document.querySelectorAll('.stage .gear').forEach(b => b.onclick = openSettings);
+
+/* 글씨 크기 — 이 휴대폰에 기억. 처음 값은 지금 크기('크게') */
+const FONT_SCALE = { small: .8, medium: .9, large: 1 };
+function applyFont(k){
+  if (!FONT_SCALE[k]) k = 'large';
+  document.documentElement.style.setProperty('--vs', FONT_SCALE[k]);
+  $('fsize').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.fs === k));
+  $('fsPreview').style.fontSize = 'calc(19px * ' + FONT_SCALE[k] + ')';
+  localStorage.setItem('fontSize', k);
+}
+applyFont(localStorage.getItem('fontSize') || 'large');
+$('fsize').onclick = e => { const b = e.target.closest('[data-fs]'); if (b) applyFont(b.dataset.fs); };
 $('setClose').onclick = () => $('settings').classList.remove('on');
 
 function bindToggle(el, key, def){
