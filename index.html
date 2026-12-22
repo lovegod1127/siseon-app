@@ -72,10 +72,14 @@
   /* 말씀 가운데 시안 (UI.verseLayout = 'center') */
   .layout-center .stage .verse{left:var(--side);right:var(--side);bottom:auto;top:50%;transform:translateY(-50%);text-align:left}
   .layout-center .stage .verse .ref{display:none}
+  /* 휴대폰 기준 크기 (컴퓨터처럼 넓은 화면은 위 크기 그대로) */
+  @media (max-width:480px){
+    .stage .ko{font-size:19px;line-height:1.65}
+  }
   .stage .ref-b{display:none}
   /* 가운데 시안: 출처는 화면 왼쪽 아래, 조금 크게 */
   .layout-center .stage .ref-b{display:block;position:absolute;left:var(--side);right:calc(var(--side) + 62px);bottom:calc(var(--sb) + 70px);
-    font-family:var(--serif);font-size:17px;letter-spacing:.02em;color:var(--paper);text-shadow:0 1px 3px rgba(0,0,0,.28)}
+    font-family:var(--serif);font-size:18px;letter-spacing:.02em;color:var(--paper);text-shadow:0 1px 3px rgba(0,0,0,.28)}
   .layout-center .stage .scrim.b{height:100%;background:linear-gradient(rgba(var(--scrim-rgb),calc(var(--scrim-bot,.62)*.5)),rgba(var(--scrim-rgb),calc(var(--scrim-bot,.62)*.68)) 50%,rgba(var(--scrim-rgb),calc(var(--scrim-bot,.62)*.9)))}
   .stage .links{position:absolute;left:calc(var(--side) - 10px);bottom:calc(var(--sb) + 10px);display:flex;gap:2px}
   .stage .links button{min-height:44px;padding:0 10px;font-size:13.5px;color:var(--paper-dim);letter-spacing:.02em}
