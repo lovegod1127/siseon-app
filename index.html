@@ -263,6 +263,10 @@
      빠진 만큼(--gapb)을 아래로 늘려 사진·창이 바닥까지 닿게 함 (보통 컴퓨터·브라우저에선 0) */
   .stage,.layer,.menu,.intro{bottom:calc(-1 * var(--gapb,0px))}
   .cal-links{bottom:calc(var(--sb) + 10px - var(--gapb,0px))}
+  /* 아이폰 홈 화면 앱(iOS 26 등)에서 화면 높이가 상태 표시줄만큼 짧게 잡히는 문제: 화면 전체 높이를 그만큼 늘림 */
+  @media (display-mode: standalone){ html{min-height:calc(100% + env(safe-area-inset-top))} }
+  /* 점검 화면: '시선' 글자를 빠르게 5번 누르면 보임 (일반 사용자는 볼 일 없음) */
+  #dbg{position:fixed;left:10px;right:10px;top:calc(var(--st) + 70px);z-index:99;background:rgba(0,0,0,.85);color:#fff;font:12px/1.6 ui-monospace,Menlo,monospace;padding:12px;border-radius:10px;white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -1459,6 +1463,41 @@ if (window.visualViewport){
 
 /* 홈 화면 추가 안내는 오늘 화면 안에 있어서, 무대를 만든 뒤 알려줌 */
 window.dispatchEvent(new Event('stage-ready'));
+
+/* 점검 화면 — '시선' 글자 5번 빠르게 누르기 → 화면 높이 값 표시, 다시 누르면 닫힘 */
+{
+  let taps = [];
+  const show = () => {
+    let d = $('dbg');
+    if (d){ d.remove(); return; }
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;left:0;width:1px;top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom);visibility:hidden';
+    document.body.appendChild(probe);
+    const pr = probe.getBoundingClientRect(); probe.remove();
+    const cs = getComputedStyle(document.documentElement);
+    const r = el => { const b = $(el) && $(el).getBoundingClientRect(); return b ? Math.round(b.top) + '~' + Math.round(b.bottom) : '-'; };
+    d = document.createElement('div'); d.id = 'dbg';
+    d.textContent = [
+      'standalone: ' + (navigator.standalone || matchMedia('(display-mode: standalone)').matches),
+      'screen: ' + screen.width + ' x ' + screen.height,
+      'innerHeight: ' + innerHeight + '  outerHeight: ' + outerHeight,
+      'clientHeight: ' + document.documentElement.clientHeight,
+      'visualViewport: ' + (window.visualViewport ? Math.round(visualViewport.height) + ' (top ' + Math.round(visualViewport.offsetTop) + ')' : '-'),
+      'safe-area 위: ' + Math.round(pr.top) + '  아래: ' + Math.round(innerHeight - pr.bottom),
+      '--gapb: ' + cs.getPropertyValue('--gapb'),
+      'html 높이: ' + Math.round(document.documentElement.getBoundingClientRect().height),
+      'today: ' + r('today'),
+      'UA: ' + navigator.userAgent.replace(/^.*?\(/, '(').slice(0, 90),
+      '(누르면 닫힘)'
+    ].join('\n');
+    d.onclick = () => d.remove();
+    document.body.appendChild(d);
+  };
+  todaySt.querySelector('.mark').addEventListener('click', () => {
+    const t = Date.now(); taps = taps.filter(x => t - x < 3000); taps.push(t);
+    if (taps.length >= 5){ taps = []; show(); }
+  });
+}
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
