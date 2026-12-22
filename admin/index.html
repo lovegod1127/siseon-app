@@ -762,7 +762,8 @@ const loadImageFile = file => new Promise((res, rej) => {
 const loadImageUrl = url => new Promise((res, rej) => {
   const im = new Image(); im.crossOrigin = 'anonymous';
   im.onload = () => res(im); im.onerror = () => rej(new Error('cors'));
-  im.src = url;
+  // Storage 사진은 CORS로 막혀 있어 같은 주소의 /api/photo 로 받아옴
+  im.src = url.startsWith('https://firebasestorage.googleapis.com/') ? '/api/photo?u=' + encodeURIComponent(url) : url;
 });
 
 /* 글씨 없는 원본 — 자르지 않고 긴 변 2400px 이하로만 줄여 보관.

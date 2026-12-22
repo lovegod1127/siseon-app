@@ -519,13 +519,15 @@ function setPhoto(st, v){
 
 /* 사진을 캔버스에서 쓸 수 있게 따로 불러옴 (실패하면 null → 그라데이션으로 대체) */
 const photoCache = new Map();
+/* Storage 사진은 다른 주소에서 합성이 막혀 있어(CORS) 같은 주소의 /api/photo 로 받아옴 */
+const viaProxy = url => url.startsWith('https://firebasestorage.googleapis.com/') ? '/api/photo?u=' + encodeURIComponent(url) : url;
 function loadPhoto(v){
   if (!v || !v.photoUrl) return Promise.resolve(null);
   if (!photoCache.has(v.photoUrl)){
     photoCache.set(v.photoUrl, new Promise(res => {
       const im = new Image(); im.crossOrigin = 'anonymous';
       im.onload = () => res(im); im.onerror = () => res(null);
-      im.src = v.photoUrl;
+      im.src = viaProxy(v.photoUrl);
     }));
   }
   return photoCache.get(v.photoUrl);
