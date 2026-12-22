@@ -62,7 +62,7 @@
   .stage .scrim.t{top:0;height:24%;background:linear-gradient(rgba(var(--scrim-rgb),calc(var(--scrim-top,.45))),rgba(var(--scrim-rgb),0))}
   .stage .scrim.b{bottom:0;height:62%;background:linear-gradient(rgba(var(--scrim-rgb),0),rgba(var(--scrim-rgb),calc(var(--scrim-bot,.62)*.55)) 45%,rgba(var(--scrim-rgb),var(--scrim-bot,.62)))}
   .stage .top{position:absolute;left:var(--side);right:var(--side);top:calc(var(--st) + 28px);display:flex;justify-content:space-between;align-items:center;gap:12px}
-  .stage .mark{font-family:var(--serif);font-size:21px;font-weight:600;letter-spacing:.04em;color:var(--paper)}
+  .stage .mark{font-family:var(--serif);font-size:21px;font-weight:600;letter-spacing:.04em;color:var(--paper);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .stage .mark .tag{margin-left:8px;font-size:11.5px;font-weight:400;letter-spacing:0;color:var(--paper-dim)}
   .stage .date{font-size:13px;letter-spacing:.08em;color:var(--paper-dim);white-space:nowrap}
   .stage .right{display:flex;align-items:center;gap:4px}
@@ -89,6 +89,12 @@
     .stage .ko{font-size:calc(19px * var(--vs,1));line-height:1.65}
   }
   .stage .ref-b{display:none}
+  /* 작은 화면에서 글씨가 겹칠 때만 씀 (fitVerse) */
+  .stage .verse .ko{font-size:calc(22px * var(--vs,1) * var(--fit,1))}
+  .stage .verse .en{font-size:calc(13.5px * var(--vs,1) * var(--fit,1))}
+  .layout-center .stage .verse .ref{font-size:calc(18px * var(--vs,1) * var(--fit,1))}
+  .layout-center .stage.tight .verse{right:calc(var(--side) + 40px)}
+  @media (max-width:480px){ .stage .verse .ko{font-size:calc(19px * var(--vs,1) * var(--fit,1))} }
   .layout-center .stage .scrim.b{height:100%;background:linear-gradient(rgba(var(--scrim-rgb),calc(var(--scrim-bot,.62)*.5)),rgba(var(--scrim-rgb),calc(var(--scrim-bot,.62)*.68)) 50%,rgba(var(--scrim-rgb),calc(var(--scrim-bot,.62)*.9)))}
   .stage .links{position:absolute;left:calc(var(--side) - 10px);bottom:calc(var(--sb) + 10px);display:flex;gap:2px}
   .stage .links button{min-height:44px;padding:0 10px;font-size:15px;color:var(--paper-dim);letter-spacing:.02em}
@@ -170,6 +176,10 @@
   .bsheet .exhibit{display:block;text-align:center;margin-top:10px;min-height:44px;line-height:44px;font-size:13px;color:var(--fg-dim);text-decoration:none}
   .bsheet hr{border:none;border-top:1px solid rgba(var(--fg-rgb),.12);margin:22px 0 16px}
   .bsheet h5{font-family:var(--serif);font-size:16px;font-weight:400;margin-bottom:4px}
+  #saveView{z-index:75;background:var(--bg);text-align:center;padding:calc(var(--st) + 10px) 18px calc(var(--sb) + 18px)}
+  #saveView .x{margin-left:auto}
+  #saveView p{font-size:15px;margin:2px 0 14px;color:var(--fg)}
+  #saveView img{max-width:100%;max-height:calc(100% - 100px);border-radius:6px;-webkit-touch-callout:default}
   .rule{font-size:12px;color:var(--fg-dim);margin-bottom:12px}
   .write{padding:4px 0 0;margin-bottom:12px}
   .write textarea{width:100%;border:none;outline:none;resize:none;font-family:var(--sans);font-size:14px;line-height:1.7;min-height:64px;color:var(--fg);background:transparent}
@@ -188,6 +198,7 @@
   .post .pray.off{color:var(--fg-dim)}
   @keyframes prayPop{0%{transform:scale(1)}45%{transform:scale(1.2)}100%{transform:scale(1)}}
   .post .pray.pop{animation:prayPop .3s cubic-bezier(.34,1.56,.64,1)}
+  .quiet .again{margin-top:8px;min-height:44px;padding:0 16px;color:var(--accent)}
   .quiet{font-size:12.5px;color:var(--fg-dim);padding:18px 0;text-align:center}
 
   /* 알림·정보 (들어가는 곳은 미결정 — UI.settingsEntry) */
@@ -272,10 +283,10 @@
       <div class="verse" data-en="What people make will one day fade,<br>but what God has made<br><b>&quot;is forever&quot;</b>">사람이 만든 것은 언젠가 썩어지지만<br>하나님이 지으신 것은,<br><b>"영원합니다"</b></div>
     </div>
     <div class="steps" id="introSteps">
-      <h4 data-en="To receive it every morning">매일 아침 받아보려면</h4>
-      <div class="row" id="introShare"><svg class="ic"><use href="#i-share"/></svg><span data-en="Tap the <b>Share button</b> below">아래 <b>공유 버튼</b>을 누르고</span></div>
+      <h4 data-en="To open it like an app">앱처럼 쓰려면</h4>
+      <div class="row" id="introShare"><svg class="ic"><use href="#i-share"/></svg><span data-en="Tap the <b>Share button</b> (may be inside <b>⋯</b>)"><b>공유 버튼</b>을 누르고 (안 보이면 <b>⋯</b> 안에 있어요)</span></div>
       <div class="row"><svg class="ic"><use href="#i-plus-sq"/></svg><span data-en="Choose <b>Add to Home Screen</b>"><b>홈 화면에 추가</b>를 선택하세요</span></div>
-      <div class="row"><svg class="ic"><use href="#i-bell"/></svg><span data-en="<b>Today's photo</b> arrives at the time you choose">정한 시간에 <b>오늘의 한 장</b>이 도착해요</span></div>
+      <div class="row"><svg class="ic"><use href="#i-bell"/></svg><span data-en="<b>Morning notifications</b> are coming soon"><b>아침 알림</b>은 준비하고 있어요</span></div>
     </div>
     <button class="cta" id="introGo" data-en="See today's photo">오늘의 한 장 보기</button>
   </div>
@@ -311,6 +322,13 @@
     </div>
     <div class="do"><button id="btnExport" data-en="Save image">이미지 저장</button><button id="btnLink" data-en="Share link">링크 공유</button></div>
   </div>
+</div>
+
+<!-- 앱 속 브라우저(카카오톡 등)에서 저장: 그림을 길게 눌러 저장 -->
+<div class="layer" id="saveView" role="dialog" aria-label="이미지 저장" data-en-aria="Save image">
+  <button class="x" id="saveClose" aria-label="닫기" data-en-aria="Close"><svg class="ic"><use href="#i-close"/></svg></button>
+  <p data-en="Press and hold the image to save it">그림을 <b>길게 눌러</b> 저장하세요</p>
+  <img id="saveImg" alt="">
 </div>
 
 <!-- 나눔 바텀시트: 나눔 글 읽기·쓰기 -->
@@ -370,6 +388,18 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script>
+/* 저장 공간이 막힌 브라우저(쿠키 차단·일부 앱 속 브라우저)에서도 앱이 멈추지 않게, 막혀 있으면 임시 저장 공간으로 대신함 */
+['localStorage','sessionStorage'].forEach(function(k){
+  try{ window[k].setItem('__t','1'); window[k].removeItem('__t'); return; }catch(e){}
+  var m = {};
+  try{
+    Object.defineProperty(window, k, { configurable: true, value: {
+      getItem: function(x){ return x in m ? m[x] : null; },
+      setItem: function(x, v){ m[x] = String(v); },
+      removeItem: function(x){ delete m[x]; }
+    } });
+  }catch(e){}
+});
 /* 언어: 설정에서 고름('ko' 기본 / 'en'). 영어면 화면 글자를 data-en 값으로 바꿈. 앱 이름 '시선'은 그대로 */
 (function(){
   var en = false; try{ en = localStorage.getItem('lang') === 'en'; }catch(e){}
@@ -507,11 +537,30 @@ function toVerse(id, c){
 }
 let verses = [];                 // 날짜 오름차순
 const byDate = new Map();
-const versesReady = (async () => {
+function setVerses(rows){
+  verses = rows.map(([id, c]) => toVerse(id, c));
+  byDate.clear(); verses.forEach(v => byDate.set(v.date, v));
+}
+/* 지난번에 받아 둔 카드 글(사진 제외)을 휴대폰에 기억 → 인터넷이 느리거나 끊겨도 말씀은 바로 보임 */
+const CARD_KEYS = ['date','photoUrl','baseUrl','focalPoint','verseKr','refKr','verseEn','refEn','theme','igHandle'];
+try{
+  const saved = JSON.parse(localStorage.getItem('cardsCache') || '[]').filter(r => r[0] <= todayStr());
+  if (saved.length) setVerses(saved);
+}catch(e){}
+async function fetchVerses(){
   const q = await getDocs(query(collection(db,'cards'), where('date','<=',todayStr()), orderBy('date','desc'), limit(1000)));
-  verses = q.docs.map(d => toVerse(d.id, d.data())).reverse();
-  verses.forEach(v => byDate.set(v.date, v));
-})();
+  // 인터넷이 끊기면 오류 대신 '빈 목록'이 오므로, 카드가 없는 것과 구분함
+  if (q.empty && q.metadata.fromCache) throw new Error('offline');
+  if (q.metadata.fromCache && q.docs.length < verses.length) return;
+  const rows = q.docs.map(d => [d.id, d.data()]).reverse();
+  setVerses(rows);
+  try{
+    localStorage.setItem('cardsCache', JSON.stringify(rows.slice(-400).map(([id, c]) =>
+      [id, Object.fromEntries(CARD_KEYS.filter(k => c[k]).map(k => [k, c[k]]))])));
+  }catch(e){}
+}
+let versesReady = fetchVerses();
+versesReady.catch(() => {});
 
 /* 계절: 3~5 봄, 6~8 여름, 9~11 가을, 12~2 겨울 */
 const seasonOf = ds => { const m = Number(ds.slice(5,7)); return m>=3&&m<=5 ? 'spring' : m>=6&&m<=8 ? 'summer' : m>=9&&m<=11 ? 'autumn' : 'winter'; };
@@ -523,13 +572,18 @@ function resolveVerse(ds){
   const s = seasonOf(ds);
   let pool = verses.filter(v => (v.theme || seasonOf(v.date)) === s);
   if (!pool.length) pool = verses;
+  // 사진 있는 카드가 있으면 그중에서 고름 (빈 배경만 나오는 날을 줄임)
+  const withPhoto = pool.filter(v => v.photoUrl);
+  if (withPhoto.length) pool = withPhoto;
+  else if (verses.some(v => v.photoUrl)) pool = verses.filter(v => v.photoUrl);
   return pool[hashOf(ds) % pool.length];
 }
 const firstDate = () => verses.length ? verses[0].date : null;
 
 /* 읽은 날 (이 기기 기준) */
-const readSet = new Set(JSON.parse(localStorage.getItem('readDays') || '[]'));
-function markRead(ds){ if (!readSet.has(ds)){ readSet.add(ds); localStorage.setItem('readDays', JSON.stringify([...readSet].slice(-800))); } }
+const readSet = new Set();
+try{ JSON.parse(localStorage.getItem('readDays') || '[]').forEach(d => readSet.add(d)); }catch(e){}
+function markRead(ds){ if (!readSet.has(ds)){ readSet.add(ds); try{ localStorage.setItem('readDays', JSON.stringify([...readSet].slice(-800))); }catch(e){} } }
 
 /* ─────────────────────────────────────────────
    사진 무대 그리기 — 오늘 화면과 지난 말씀 풀스크린이 같이 씀
@@ -568,22 +622,53 @@ function paintStage(st, ds, v){
   st.classList.toggle('en-toggle', UI.english === 'toggle');
   q('.ko').onclick = () => { if (UI.english === 'toggle') st.classList.toggle('en-open'); };
   setPhoto(st, v);
+  fitVerse(st);
 }
+/* 작은 화면·큰 글씨·긴 말씀: 말씀이 오른쪽 아이콘이나 위쪽 글씨와 겹치면 폭을 줄이고, 그래도 길면 글씨를 조금씩 줄임 */
+function fitVerse(st){
+  const box = st.querySelector('.verse');
+  st.classList.remove('tight'); box.style.removeProperty('--fit');
+  if (!box.textContent || !box.offsetHeight) return;
+  const tip = st.querySelector('.install.on');
+  const top = (tip || st.querySelector('.top')).getBoundingClientRect().bottom + 10;
+  const acts = st.querySelector('.acts').getBoundingClientRect(), foot = st.querySelector('.links').getBoundingClientRect().top - 4;
+  const hits = () => {
+    const b = box.getBoundingClientRect();
+    return b.top < top || b.bottom > foot || (b.bottom > acts.top && b.right > acts.left + 12);
+  };
+  if (!hits()) return;
+  if (box.getBoundingClientRect().bottom > acts.top) st.classList.add('tight');
+  for (let f = 1; f >= .64 && hits(); f -= .04) box.style.setProperty('--fit', f.toFixed(2));
+}
+const fitAll = () => document.querySelectorAll('.stage').forEach(fitVerse);
+window.addEventListener('resize', fitAll);
+window.addEventListener('refit', fitAll);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitAll);
+// 설정에서 글씨 크기를 바꾸면(html의 --vs) 다시 맞춤
+new MutationObserver(fitAll).observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
 /* 사진 로딩 전·실패 시: 사진을 숨기고 그라데이션 배경 + 말씀만 (깨진 아이콘 없음, 재시도 버튼 없음) */
 function setPhoto(st, v){
   const img = st.querySelector('.photo');
   img.classList.remove('in'); img.style.display = 'none';
   img.onload = img.onerror = null;
   st.style.removeProperty('--scrim-bot'); st.style.removeProperty('--scrim-top');
+  st._photo = null;
   if (!v || !v.photoUrl){ img.removeAttribute('src'); return; }
   const fp = v.focalPoint || { x: .5, y: .5 };
   img.style.objectPosition = (fp.x * 100) + '% ' + (fp.y * 100) + '%';
   img.onload = () => { img.style.display = ''; requestAnimationFrame(() => img.classList.add('in')); };
-  img.onerror = () => { img.style.display = 'none'; img.removeAttribute('src'); };
-  img.src = v.photoUrl;
+  // 같은 사진을 두 번 받지 않도록 화면에도 중계 주소를 쓰고, 안 되면 원래 주소로 한 번 더 시도
+  let direct = viaProxy(v.photoUrl) === v.photoUrl;
+  img.onerror = () => {
+    if (!direct){ direct = true; img.src = v.photoUrl; return; }
+    img.style.display = 'none'; img.removeAttribute('src');
+  };
+  img.src = viaProxy(v.photoUrl);
+  st._photo = v.photoUrl;
   // 밝은 사진이면 아래·위 스크림을 더 진하게 (최소 강도는 항상 보장)
   loadPhoto(v).then(im => {
-    if (!im) return;
+    if (!im || st._photo !== v.photoUrl) return;   // 그 사이 다른 날로 넘어갔으면 무시
     const a = brightness(im, fp);
     if (a){ st.style.setProperty('--scrim-bot', a.bot.toFixed(2)); st.style.setProperty('--scrim-top', a.top.toFixed(2)); }
   });
@@ -598,7 +683,7 @@ function loadPhoto(v){
   if (!photoCache.has(v.photoUrl)){
     photoCache.set(v.photoUrl, new Promise(res => {
       const im = new Image(); im.crossOrigin = 'anonymous';
-      im.onload = () => res(im); im.onerror = () => res(null);
+      im.onload = () => res(im); im.onerror = () => { photoCache.delete(v.photoUrl); res(null); };   // 실패는 기억하지 않음 → 다음에 다시 시도
       im.src = viaProxy(v.photoUrl);
     }));
   }
@@ -657,6 +742,7 @@ async function compose(v, W, H){
   g.addColorStop(0, '#2a2a28'); g.addColorStop(.45, '#1a1a19'); g.addColorStop(1, '#121212');
   x.fillStyle = g; x.fillRect(0, 0, W, H);
   const im = await loadPhoto(v);
+  cv.noPhoto = !!(v.photoUrl && !im);
   let a = { bot: .62, top: .45 };
   if (im){ drawCover(x, im, W, H, v.focalPoint); a = brightness(im, v.focalPoint) || a; }
   const S = 'rgba(8,14,12,';
@@ -669,21 +755,26 @@ async function compose(v, W, H){
   x.textBaseline = 'alphabetic'; x.textAlign = 'left';
 
   // 아래에서부터 쌓기
-  const blocks = [];
-  x.font = '400 ' + (21 * s) + 'px ' + serif;
+  // 긴 말씀이 위아래로 넘치면 글씨를 조금씩 줄임
+  let blocks, total;
   const useEn = EN && v.verseEn, mainText = useEn ? v.verseEn : v.verseKo, mainRef = useEn ? (v.referenceEn || v.referenceKo) : v.referenceKo;
-  wrap(x, mainText, maxW).forEach((l, i) => blocks.push({ l, f: x.font, c: PAPER, h: 21 * s * 1.62, gap: 0 }));
   const center = UI.verseLayout === 'center';
+  for (let z = 1; z >= .6; z -= .05){
+  blocks = [];
+  x.font = '400 ' + (21 * s * z) + 'px ' + serif;
+  wrap(x, mainText, maxW).forEach((l, i) => blocks.push({ l, f: x.font, c: PAPER, h: 21 * s * z * 1.62, gap: 0 }));
   if (mainRef) blocks.push(center
-    ? { l: mainRef, f: '400 ' + (16 * s) + 'px ' + serif, c: PAPER, h: 16 * s * 1.5, gap: 12 * s }
-    : { l: mainRef, f: '400 ' + (13 * s) + 'px ' + sans, c: DIM, h: 13 * s * 1.5, gap: 10 * s });
+    ? { l: mainRef, f: '400 ' + (16 * s * z) + 'px ' + serif, c: PAPER, h: 16 * s * z * 1.5, gap: 12 * s }
+    : { l: mainRef, f: '400 ' + (13 * s * z) + 'px ' + sans, c: DIM, h: 13 * s * z * 1.5, gap: 10 * s });
   if (v.verseEn && UI.english !== 'toggle' && !useEn){
-    x.font = '400 ' + (13 * s) + 'px ' + serif;
-    wrap(x, v.verseEn, maxW).forEach((l, i) => blocks.push({ l, f: x.font, c: DIM, h: 13 * s * 1.6, gap: i ? 0 : 14 * s }));
-    if (v.referenceEn) blocks.push({ l: v.referenceEn, f: x.font, c: DIM, h: 13 * s * 1.6, gap: 2 * s });
+    x.font = '400 ' + (13 * s * z) + 'px ' + serif;
+    wrap(x, v.verseEn, maxW).forEach((l, i) => blocks.push({ l, f: x.font, c: DIM, h: 13 * s * z * 1.6, gap: i ? 0 : 14 * s }));
+    if (v.referenceEn) blocks.push({ l: v.referenceEn, f: x.font, c: DIM, h: 13 * s * z * 1.6, gap: 2 * s });
+  }
+  total = blocks.reduce((n, k) => n + k.h + k.gap, 0);
+  if (total <= H - 150 * s) break;
   }
   const bottom = H - 58 * s;
-  const total = blocks.reduce((n, k) => n + k.h + k.gap, 0);
   let y = center ? (H - total) / 2 : bottom - total;
   if (center){
     // 가운데 시안: 화면 전체를 고르게 어둡게
@@ -705,17 +796,52 @@ async function compose(v, W, H){
   x.fillText('© ' + (v.ig || 'genuine_beautiful'), W / 2, H - 22 * s);
   return cv;
 }
+/* 저장: 아이폰은 공유 창의 '이미지 저장'으로 사진 앱에, 안드로이드·컴퓨터는 파일 내려받기로.
+   카카오톡 같은 앱 속 브라우저는 둘 다 막혀 있어서, 그림을 크게 띄워 길게 눌러 저장하게 함 */
+const UA = navigator.userAgent || '';
+const IS_IOS = /iPad|iPhone|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+const IN_APP = /KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|\bLine\//i.test(UA);
+let made = null;       // 방금 만든 그림 (다시 누르면 바로 씀)
+let saving = false;
 async function exportImage(v, ds, ratio){
-  const [W, H] = RATIOS[ratio]();
-  const cv = await compose(v, W, H);
-  const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .92));
-  const u = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = u; a.download = '시선_' + ds + '_' + ratio + '.jpg';
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(u), 4000);
-  toast(L('저장했어요','Saved'));
+  if (saving) return;
+  saving = true;
+  try{
+    const key = v.id + '|' + ds + '|' + ratio;
+    if (!made || made.key !== key){
+      made = null;
+      const [W, H] = RATIOS[ratio]();
+      const cv = await compose(v, W, H);
+      if (cv.noPhoto){ toast(L('사진을 불러오지 못했어요. 잠시 후 다시 눌러주세요','Couldn\'t load the photo. Please try again')); return; }
+      const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .92));
+      if (!blob) throw new Error('blob');
+      made = { key, blob, name: '시선_' + ds + '_' + ratio + '.jpg' };
+    }
+    if (IS_IOS && !IN_APP){
+      const file = new File([made.blob], made.name, { type: 'image/jpeg' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })){
+        try{ await navigator.share({ files: [file] }); return; }
+        catch(e){
+          if (e.name === 'AbortError') return;            // 사용자가 공유 창을 닫음
+          if (e.name === 'NotAllowedError'){ toast(L('준비됐어요. 한 번 더 눌러주세요','Ready — please tap once more')); return; }
+        }
+      }
+    }
+    if (IS_IOS || IN_APP) return showImage(made.blob);
+    const u = URL.createObjectURL(made.blob);
+    const a = document.createElement('a');
+    a.href = u; a.download = made.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 4000);
+    toast(L('저장했어요','Saved'));
+  } finally { saving = false; }
 }
+function showImage(blob){
+  const fr = new FileReader();   // 앱 속 브라우저는 blob 주소를 길게 눌러 저장하지 못하는 경우가 있어 data 주소로
+  fr.onload = () => { $('saveImg').src = fr.result; $('saveView').classList.add('on'); };
+  fr.readAsDataURL(blob);
+}
+$('saveClose').onclick = () => { $('saveView').classList.remove('on'); $('saveImg').removeAttribute('src'); };
 
 /* ─────────────────────────────────────────────
    아멘 (무대마다 따로)
@@ -724,7 +850,9 @@ function bindAmen(st, v){
   const btn = st.querySelector('.amen'), num = st.querySelector('.amen-n');
   const key = v ? v.date : null;
   let n = 0, mine = false, busy = false;
+  const me = st._amen = {};      // 다른 날로 넘어간 뒤 늦게 온 응답이 하트를 바꾸지 않게
   const paint = () => {
+    if (st._amen !== me) return;
     btn.classList.toggle('on', mine); btn.setAttribute('aria-pressed', mine);
     btn.setAttribute('aria-label', mine ? L('아멘 취소','Undo amen') : L('아멘','Amen'));
     num.textContent = (UI.amenCount === 'below' && n) ? n : '';
@@ -738,7 +866,7 @@ function bindAmen(st, v){
     }catch(e){}
   };
   btn.onclick = async () => {
-    if (!uid || !key) return toast(L('잠시 후 다시 눌러주세요','Please try again in a moment'));
+    if (!uid || !key){ signIn(); return toast(L('잠시 후 다시 눌러주세요','Please try again in a moment')); }
     if (busy) return;
     busy = true;
     const r = doc(db,'cards',key,'amens',uid);
@@ -770,22 +898,50 @@ todaySt.innerHTML = stageHTML();
 todaySt.querySelector('.mark').insertAdjacentHTML('beforeend', '<span class="tag">' + L('하루 한 장, 하루 한 말씀','One photo, one verse, every day') + '</span>');
 let todayVerse = null;
 paintStage(todaySt, todayStr(), null);
+let shownDay = todayStr();       // 지금 '오늘' 화면이 보여주는 날짜
+let todayKey = '';
+function showToday(){
+  const ds = todayStr(), v = resolveVerse(ds);
+  if (!v) return false;
+  const key = ds + JSON.stringify(v);
+  if (key === todayKey) return true;   // 바뀐 게 없으면 다시 그리지 않음 (깜빡임 방지)
+  todayKey = key; shownDay = ds; todayVerse = v;
+  paintStage(todaySt, ds, v);
+  bindAmen(todaySt, v);
+  markRead(ds);
+  return true;
+}
 async function loadToday(){
+  const note = todaySt.querySelector('.note');
+  showToday();                   // 기억해 둔 카드가 있으면 먼저 보여줌
   try{
     await versesReady;
-    todayVerse = resolveVerse(todayStr());
-    if (!todayVerse){
-      todaySt.querySelector('.note').innerHTML = L('오늘의 말씀을 준비하고 있습니다.<br>조금 뒤에 다시 열어주세요.', 'Today\'s verse is being prepared.<br>Please check back a little later.');
-      return;
-    }
-    paintStage(todaySt, todayStr(), todayVerse);
-    bindAmen(todaySt, todayVerse);
-    markRead(todayStr());
+    if (!showToday()) note.innerHTML = L('오늘의 말씀을 준비하고 있습니다.<br>조금 뒤에 다시 열어주세요.', 'Today\'s verse is being prepared.<br>Please check back a little later.');
   }catch(e){
-    todaySt.querySelector('.note').innerHTML = L('말씀을 불러오지 못했어요.<br>네트워크를 확인해 주세요.', 'Couldn\'t load the verse.<br>Please check your connection.');
+    if (!todayVerse) note.innerHTML = L('말씀을 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.', 'Couldn\'t load the verse.<br>Please check your connection.');
+    loadFailed = true;
   }
 }
+let loadFailed = false;
 loadToday();
+/* 앱을 켜 둔 채 자정이 지나거나, 끊겼던 인터넷이 돌아오면 오늘 것으로 새로 불러옴 */
+function refreshIfNeeded(){
+  if (document.visibilityState === 'hidden') return;
+  if (!uid) signIn();
+  if (!loadFailed && shownDay === todayStr()) return;
+  if (shownDay !== todayStr()){
+    shownDay = todayStr();
+    todaySt.querySelector('.date').textContent = shortLabel(shownDay);
+    if ($('cal').classList.contains('on')) paintCalendar();
+  }
+  loadFailed = false;
+  versesReady = fetchVerses(); versesReady.catch(() => {});
+  loadToday();
+}
+document.addEventListener('visibilitychange', refreshIfNeeded);
+window.addEventListener('pageshow', refreshIfNeeded);
+window.addEventListener('online', refreshIfNeeded);
+setInterval(refreshIfNeeded, 30000);
 // 오른쪽 세로 줄: 하트(아멘) → 말풍선(나눔 글) → 저장(크기별 이미지 저장·링크 공유)
 todaySt.querySelector('.save').onclick = () => { if (todayVerse) openExport(todayStr(), todayVerse); };
 todaySt.querySelector('.talk').onclick = () => openShare(todayStr(), todayVerse);
@@ -796,7 +952,18 @@ if (UI.settingsEntry === 'links'){
 }
 
 /* 로그인 (익명) */
-signInAnonymously(auth).catch(e => console.warn('auth', e.code));
+let signing = false;
+async function signIn(){
+  if (signing) return;
+  signing = true;
+  try{
+    await auth.authStateReady();
+    // 이미 로그인돼 있으면(관리자 구글 계정 포함) 그대로 씀
+    if (!auth.currentUser) await signInAnonymously(auth);
+  }catch(e){ console.warn('auth', e.code); if ($('share').classList.contains('on')) loadShares(); }
+  finally{ signing = false; }
+}
+signIn();
 onAuthStateChanged(auth, u => {
   if (!u) return;
   uid = u.uid;
@@ -869,12 +1036,15 @@ viewSt.querySelector('.save').onclick = () => { if (viewVerse) openExport(viewDa
 /* ─────────────────────────────────────────────
    나눔 — 바텀시트
    ───────────────────────────────────────────── */
-let ratio = localStorage.getItem('ratio') || DEFAULT_RATIO;
+let ratio = localStorage.getItem('ratio');
+if (!RATIOS[ratio]) ratio = DEFAULT_RATIO;
 async function paintPreview(){
   if (!exportVerse) return;
   const [W, H] = RATIOS[ratio]();
   const pw = 540, ph = Math.round(pw * H / W);
-  const src = await compose(exportVerse, pw, ph);
+  const v = exportVerse, rt = ratio;
+  const src = await compose(v, pw, ph);
+  if (v !== exportVerse || rt !== ratio) return;   // 그 사이 다른 크기를 골랐으면 버림
   const pv = $('pvCanvas'); pv.width = pw; pv.height = ph;
   pv.getContext('2d').drawImage(src, 0, 0);
 }
@@ -924,11 +1094,12 @@ $('btnLink').onclick = async () => {
 /* 아래로 쓸어내려 닫기 */
 function bindSwipe(p, close){
   let y0 = null, dy = 0;
-  p.addEventListener('touchstart', e => { y0 = p.scrollTop <= 0 ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
+  p.addEventListener('touchstart', e => { y0 = p.scrollTop <= 0 && !e.target.closest('textarea,input') ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
   p.addEventListener('touchmove', e => {
     if (y0 === null) return;
     dy = e.touches[0].clientY - y0;
     if (dy > 0){ p.style.transition = 'none'; p.style.transform = 'translateY(' + dy + 'px)'; }
+    else p.style.transform = '';
   }, { passive: true });
   p.addEventListener('touchend', () => {
     if (y0 === null) return;
@@ -936,25 +1107,57 @@ function bindSwipe(p, close){
     if (dy > 90){ p.style.transform = 'translateY(100%)'; setTimeout(close, 200); }
     else p.style.transform = '';
   });
+  p.addEventListener('touchcancel', () => { y0 = null; p.style.transition = ''; p.style.transform = ''; });
 }
 bindSwipe($('sharePanel'), closeShare);
 bindSwipe($('exportPanel'), closeExport);
 
 /* 나눔 글 — 하루 한 글 · 답글 없음 · 함께 아멘 · 신고/숨김 (기존 그대로) */
-const myId = () => todayStr() + '__' + uid;
+const draft = { day: null, text: '' };   // 쓰다가 창을 닫아도 글이 남아 있게
+let sharesRun = 0;
+function shareNote(box, msg, retry){
+  box.innerHTML = '';
+  const e = document.createElement('div'); e.className = 'quiet'; e.textContent = msg; box.appendChild(e);
+  if (retry){
+    const b = document.createElement('button'); b.className = 'again'; b.textContent = L('다시 시도','Try again');
+    b.onclick = () => { signIn(); loadShares(); };
+    e.append(document.createElement('br'), b);
+  }
+}
 async function loadShares(){
-  if (!uid){ $('shareList').innerHTML = ''; return; }
+  const run = ++sharesRun;       // 다른 날을 열었을 때 늦게 온 목록이 섞이지 않게
+  if (!uid){
+    $('myShareBox').innerHTML = '';
+    if (signing) shareNote($('shareList'), L('불러오는 중…','Loading…'));
+    else shareNote($('shareList'), L('연결하지 못했어요. 인터넷을 확인해 주세요.','Couldn\'t connect. Please check your internet.'), true);
+    return;
+  }
   const t = shareDate || todayStr(), live = t === todayStr();
   const mineId = t + '__' + uid;
+  // 이미 쓰던 글이 화면에 있으면 지우지 않음
+  if ($('myShareBox')._day !== t){ $('myShareBox').innerHTML = ''; $('shareList').innerHTML = ''; }
+  $('myShareBox')._day = t;
+  const showWrite = () => { if (live && !$('wText')){ $('myShareBox').innerHTML = ''; $('myShareBox').appendChild(writeBox()); } };
   try{
     const mine = await getDoc(doc(db,'shares', mineId));
-    $('myShareBox').innerHTML = '';
-    if (mine.exists()) $('myShareBox').appendChild(shareEl(mine.id, mine.data(), true, !live));
-    else if (live) $('myShareBox').appendChild(writeBox());
-  }catch(e){ $('myShareBox').innerHTML = ''; if (live) $('myShareBox').appendChild(writeBox()); }
+    if (run !== sharesRun) return;
+    if (mine.exists()){
+      $('myShareBox').innerHTML = '';
+      if (mine.data().hidden) shareNote($('myShareBox'), L('운영자가 숨긴 글이에요. 궁금한 점은 설정의 문의하기로 알려주세요.','This reflection was hidden by our team. Questions? Use Contact us in Settings.'));
+      else $('myShareBox').appendChild(shareEl(mine.id, mine.data(), true, !live));
+    } else showWrite();
+  }catch(e){
+    if (run !== sharesRun) return;
+    // 글이 없을 때 '권한 없음'으로 답이 올 수 있어 그때는 쓰기 칸을 보여줌.
+    // 연결 문제면 이미 쓴 글을 모르고 덮어쓸 수 있으므로 쓰기 칸을 열지 않음
+    if (e.code === 'permission-denied') showWrite();
+    else { shareNote($('shareList'), L('나눔을 불러오지 못했어요.','Couldn\'t load reflections.'), true); return; }
+  }
   try{
     const q = await getDocs(query(collection(db,'shares'),
       where('date','==',t), where('hidden','==',false), limit(100)));
+    if (run !== sharesRun) return;
+    if (q.empty && q.metadata.fromCache) throw new Error('offline');
     const rows = q.docs.filter(d => d.id !== mineId)
       .sort((a,b) => (b.data().createdAt?.seconds||0) - (a.data().createdAt?.seconds||0));
     $('shareList').innerHTML = '';
@@ -964,7 +1167,7 @@ async function loadShares(){
       $('shareList').appendChild(e);
     }
     rows.forEach(d => $('shareList').appendChild(shareEl(d.id, d.data(), false)));
-  }catch(e){ $('shareList').innerHTML = ''; }
+  }catch(e){ if (run === sharesRun) shareNote($('shareList'), L('나눔을 불러오지 못했어요.','Couldn\'t load reflections.'), true); }
 }
 function writeBox(){
   const box = document.createElement('div'); box.className = 'write';
@@ -973,17 +1176,28 @@ function writeBox(){
     '<textarea id="wText" maxlength="500" placeholder="' + L('오늘 말씀에 은혜받은 마음을 남겨보세요…','Share what today\'s verse meant to you…') + '"></textarea>' +
     '<div class="foot"><button id="wSend">' + L('남기기','Post') + '</button></div>';
   setTimeout(() => {
+    if (!$('wText')) return;
+    const day = shareDate || todayStr();
     $('wName').value = localStorage.getItem('nick') || '';
+    if (draft.day === day) $('wText').value = draft.text;
+    $('wText').oninput = () => { draft.day = day; draft.text = $('wText').value; };
     $('wSend').onclick = async () => {
-      const text = $('wText').value.trim(), nick = ($('wName').value.trim() || '익명').slice(0,20);
+      if (day !== todayStr()){    // 쓰는 사이 자정이 지남 → 글은 그대로 두고 새 날짜 창으로
+        draft.day = todayStr(); draft.text = $('wText').value;
+        refreshIfNeeded(); await versesReady.catch(() => {});
+        openShare(todayStr(), todayVerse);
+        return toast(L('날짜가 바뀌었어요. 오늘 말씀을 확인해 주세요','A new day has started. Please check today\'s verse'));
+      }
+      const text = $('wText').value.trim(), typed = $('wName').value.trim().slice(0,20), nick = typed || '익명';
       if (!text) return toast(L('내용을 입력해 주세요','Please write something first'));
       if (!uid) return toast(L('잠시 후 다시 시도해 주세요','Please try again in a moment'));
       $('wSend').disabled = true;
       try{
-        await setDoc(doc(db,'shares', myId()), {
-          uid, nickname: nick, text, date: todayStr(), hidden: false, createdAt: serverTimestamp()
+        await setDoc(doc(db,'shares', day + '__' + uid), {
+          uid, nickname: nick, text, date: day, hidden: false, createdAt: serverTimestamp()
         });
-        localStorage.setItem('nick', nick);
+        localStorage.setItem('nick', typed);
+        draft.day = null; draft.text = '';
         toast(L('나눔을 남겼어요','Posted'));
         loadShares();
       }catch(e){ toast(L('남기지 못했습니다','Couldn\'t post')); $('wSend').disabled = false; }
@@ -1053,7 +1267,7 @@ function editShare(id, s){
   const box = writeBox();
   $('myShareBox').innerHTML = ''; $('myShareBox').appendChild(box);
   setTimeout(() => {
-    $('wText').value = s.text || ''; $('wName').value = s.nickname || '';
+    $('wText').value = s.text || ''; $('wName').value = s.nickname === '익명' ? '' : (s.nickname || '');
     $('wSend').textContent = L('수정하기','Save changes');
   }, 10);
 }
@@ -1183,6 +1397,46 @@ async function loadSettings(){
   }catch(e){}
 }
 
+/* ─────────────────────────────────────────────
+   휴대폰 '뒤로 가기': 앱이 꺼지지 않고, 열린 창이 하나씩 닫힘
+   창(.layer, .menu)에 on 이 붙고 떨어지는 것을 보고 방문 기록을 맞춥니다.
+   ───────────────────────────────────────────── */
+{
+  const all = [...document.querySelectorAll('.layer,.menu')], open = [];
+  let depth = 0, going = false;
+  if (history.state && history.state.d) history.replaceState(null, '');
+  const sync = () => {
+    all.forEach(el => {
+      const on = el.classList.contains('on'), i = open.indexOf(el);
+      if (on && i < 0) open.push(el); else if (!on && i >= 0) open.splice(i, 1);
+    });
+    if (going) return;
+    while (depth < open.length) history.pushState({ d: ++depth }, '');
+    if (depth > open.length){ going = true; history.go(open.length - depth); setTimeout(() => { if (going){ going = false; depth = open.length; } }, 600); }
+  };
+  const mo = new MutationObserver(sync);
+  all.forEach(el => mo.observe(el, { attributes: true, attributeFilter: ['class'] }));
+  sync();   // 언어를 바꾼 뒤 설정 창이 열린 채로 시작하는 경우
+  window.addEventListener('popstate', e => {
+    depth = (e.state && e.state.d) || 0;
+    if (going){ going = false; sync(); return; }
+    while (open.length > depth){
+      const el = open.pop(); el.classList.remove('on');
+      if (el.id === 'viewer') paintCalendar();
+    }
+  });
+}
+/* 글을 쓸 때 화면 키보드가 '남기기' 버튼을 가리지 않게 나눔 창을 키보드 위로 올림 */
+if (window.visualViewport){
+  const vv = window.visualViewport, p = $('sharePanel');
+  const lift = () => {
+    const kb = vv.scale < 1.05 ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
+    p.style.bottom = kb > 80 ? kb + 'px' : '';
+    p.style.maxHeight = kb > 80 ? (vv.height - 12) + 'px' : '';
+  };
+  vv.addEventListener('resize', lift); vv.addEventListener('scroll', lift);
+}
+
 /* 홈 화면 추가 안내는 오늘 화면 안에 있어서, 무대를 만든 뒤 알려줌 */
 window.dispatchEvent(new Event('stage-ready'));
 
@@ -1204,7 +1458,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
   var el = $('intro'); if(!el) return;
   var seen = false; try{ seen = !!localStorage.getItem('introSeen'); }catch(e){}
   var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-  if (!/iPad|iPhone|iPod/.test(navigator.userAgent||'')) {
+  if (!/iPad|iPhone|iPod/.test(navigator.userAgent||'') && !(/Macintosh/.test(navigator.userAgent||'') && navigator.maxTouchPoints > 1)) {
     var s = document.querySelector('#introShare span'); if (s) s.innerHTML = window.EN ? 'Open the browser <b>menu (⋮)</b>' : '브라우저 <b>메뉴(⋮)</b>를 누르고';
   }
   if (isStandalone) { var st = $('introSteps'); if (st) st.style.display = 'none'; }
@@ -1215,7 +1469,8 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 /* 홈 화면 추가 / 카카오톡 브라우저 안내 */
 const ua = navigator.userAgent || '';
 const isKakao = /KAKAOTALK/i.test(ua);
-const isIOS = /iPad|iPhone|iPod/.test(ua);
+const inApp = !isKakao && /NAVER\(|Instagram|FBAN|FBAV|\bLine\//i.test(ua);
+const isIOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
 const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
 let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', e => {
@@ -1225,6 +1480,18 @@ function paintTip(){
   const el = $('installTip');
   if (!el) return;
   if (standalone) { el.classList.remove('on'); return; }
+  const again = () => window.dispatchEvent(new Event('refit'));   // 안내가 뜨고 닫히면 말씀 자리를 다시 맞춤
+  setTimeout(again, 0);
+  const hide = () => { el.classList.remove('on'); try{ localStorage.setItem('tipShown','1'); }catch(e){} again(); };
+  if (localStorage.getItem('tipShown')) return;
+  el.onclick = hide;
+  if (inApp){
+    el.className = 'install on';
+    el.innerHTML = window.EN
+      ? 'You\'re viewing this <b>inside another app</b>. To add it to your Home Screen, open it in <b>Safari or Chrome</b> from the menu.'
+      : '지금 <b>다른 앱 안에서</b> 보고 계세요. 홈 화면에 추가하려면 메뉴에서 <b>Safari나 Chrome으로 열기</b>를 눌러주세요.';
+    return;
+  }
   if (isKakao){
     el.className = 'install on';
     el.innerHTML = window.EN
@@ -1238,25 +1505,38 @@ function paintTip(){
     }; }, 0);
     return;
   }
-  if (localStorage.getItem('tipShown')) return;
   el.className = 'install on';
   if (deferredPrompt){
-    el.innerHTML = window.EN ? '<b>Add to Home Screen</b> to get today\'s photo every morning.<br><button class="go" id="doInstall">Install app</button>'
-      : '<b>홈 화면에 추가</b>하면 매일 아침 오늘의 한 장이 도착해요.<br><button class="go" id="doInstall">앱으로 설치하기</button>';
+    el.innerHTML = window.EN ? '<b>Add to Home Screen</b> to open it like an app.<br><button class="go" id="doInstall">Install app</button>'
+      : '<b>홈 화면에 추가</b>하면 앱처럼 바로 열 수 있어요.<br><button class="go" id="doInstall">앱으로 설치하기</button>';
     setTimeout(() => { const b = $('doInstall'); if (b) b.onclick = async (ev) => {
       ev.stopPropagation(); deferredPrompt.prompt();
       try{ await deferredPrompt.userChoice; }catch(e){}
-      deferredPrompt = null; el.classList.remove('on'); localStorage.setItem('tipShown','1');
+      deferredPrompt = null; hide();
     }; }, 0);
   } else if (isIOS){
-    el.innerHTML = window.EN ? '<b>To get it every morning:</b> <b>Share button</b> below → <b>Add to Home Screen</b>' : '<b>매일 아침 받아보려면</b> 아래 <b>공유 버튼</b> → <b>홈 화면에 추가</b>';
+    el.innerHTML = window.EN ? '<b>Open it like an app:</b> <b>Share button</b> (may be inside <b>⋯</b>) → <b>Add to Home Screen</b>' : '<b>앱처럼 쓰려면</b> <b>공유 버튼</b>(안 보이면 <b>⋯</b> 안에) → <b>홈 화면에 추가</b>';
   } else {
-    el.innerHTML = window.EN ? '<b>To get it every morning:</b> browser menu (⋮) → <b>Add to Home Screen</b>' : '<b>매일 아침 받아보려면</b> 브라우저 메뉴(⋮) → <b>홈 화면에 추가</b>';
+    el.innerHTML = window.EN ? '<b>Open it like an app:</b> browser menu (⋮) → <b>Add to Home Screen</b>' : '<b>앱처럼 쓰려면</b> 브라우저 메뉴(⋮) → <b>홈 화면에 추가</b>';
   }
-  el.onclick = () => { el.classList.remove('on'); localStorage.setItem('tipShown','1'); };
 }
 paintTip();
 window.addEventListener('stage-ready', paintTip);
+
+/* 인터넷이 끊겨 앱의 핵심 파일을 못 받으면 빈 화면 대신 안내를 보여줌 */
+var ready = false;
+window.addEventListener('stage-ready', function(){ ready = true; });
+setTimeout(function(){
+  if (ready) return;
+  var st = $('today'); if (!st || st.innerHTML) return;
+  var box = document.createElement('div');
+  box.style.cssText = 'position:absolute;left:22px;right:22px;top:42%;text-align:center;line-height:1.8;font-size:15px';
+  box.innerHTML = (window.EN ? 'Couldn\'t open Siseon.<br>Please check your connection.' : '화면을 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.') +
+    '<br><button style="margin-top:14px;min-height:48px;padding:0 22px;border:1px solid currentColor;border-radius:12px">' + (window.EN ? 'Try again' : '다시 열기') + '</button>';
+  box.querySelector('button').onclick = function(){ location.reload(); };
+  st.appendChild(box);
+  window.addEventListener('stage-ready', function(){ box.remove(); });
+}, 8000);
 
 })();
 </script>
