@@ -75,7 +75,7 @@
   .stage .links{position:absolute;left:calc(var(--side) - 10px);bottom:calc(var(--sb) + 10px);display:flex;gap:2px}
   .stage .links button{min-height:44px;padding:0 10px;font-size:13.5px;color:var(--paper-dim);letter-spacing:.02em}
   .stage .links button:active{color:var(--paper)}
-  .stage.viewer .links{display:none}
+  .stage.viewer .links [data-go="archive"],.cal-links .here{color:var(--paper)}
 
   .stage .acts{position:absolute;right:calc(var(--side) - 8px);bottom:calc(var(--sb) + 66px);display:flex;flex-direction:column;align-items:center;gap:10px}
   .stage .save{width:52px;height:52px;display:flex;align-items:center;justify-content:center;color:var(--paper)}
@@ -108,7 +108,10 @@
 
   /* 지난 말씀 달력 */
   #cal{background:rgba(14,26,22,.9);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-  #cal .box{max-width:420px;margin:0 auto;padding:calc(var(--st) + 10px) 18px calc(var(--sb) + 20px)}
+  #cal .box{max-width:420px;margin:0 auto;padding:calc(var(--st) + 10px) 18px calc(var(--sb) + 70px)}
+  /* 달력 위에서도 '지난 말씀 · 나눔' 줄을 같은 자리에 고정 */
+  .cal-links{position:fixed;left:0;right:0;bottom:calc(var(--sb) + 10px);max-width:520px;margin:0 auto;padding-left:calc(var(--side) - 10px);display:flex;gap:2px;pointer-events:none}
+  .cal-links button{pointer-events:auto;min-height:44px;padding:0 10px;font-size:13.5px;color:var(--paper-dim);letter-spacing:.02em}
   #cal .head{display:flex;justify-content:flex-end}
   #cal .month{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px 0 18px}
   #cal .month span{font-family:var(--serif);font-size:18px;min-width:120px;text-align:center}
@@ -259,6 +262,7 @@
     <div class="days" id="calDays"></div>
     <div class="extra" id="calExtra"></div>
   </div>
+  <nav class="cal-links"><button class="here" id="calLinkArchive">지난 말씀</button><button id="calLinkShare">나눔</button></nav>
 </div>
 
 <!-- 지난 말씀: 그날 풀스크린 -->
@@ -275,8 +279,8 @@
     <div class="do"><button id="btnExport">이미지 저장</button><button id="btnLink">링크 공유</button></div>
     <a class="exhibit" id="exhibitInShare" style="display:none" target="_blank" rel="noopener"></a>
     <hr>
-    <h5>오늘의 나눔</h5>
-    <div class="rule">오늘 말씀에 대한 <b>내 글 하나</b>만 남길 수 있어요. 답글·댓글은 없습니다.</div>
+    <h5 id="shareTitle">오늘의 나눔</h5>
+    <div class="rule" id="shareRule">오늘 말씀에 대한 <b>내 글 하나</b>만 남길 수 있어요. 답글·댓글은 없습니다.</div>
     <div id="myShareBox"></div>
     <div id="shareList"></div>
   </div>
@@ -691,7 +695,7 @@ todaySt.querySelector('.save').onclick = () => {
   exportImage(todayVerse, todayStr(), localStorage.getItem('ratio') || DEFAULT_RATIO).catch(() => toast('저장하지 못했습니다'));
 };
 todaySt.querySelector('[data-go="archive"]').onclick = openCalendar;
-todaySt.querySelector('[data-go="share"]').onclick = openShare;
+todaySt.querySelector('[data-go="share"]').onclick = () => openShare(todayStr(), todayVerse);
 if (UI.settingsEntry === 'links'){
   const b = document.createElement('button'); b.textContent = '알림'; b.onclick = openSettings;
   todaySt.querySelector('.links').appendChild(b);
@@ -743,6 +747,8 @@ $('calDays').onclick = e => { const b = e.target.closest('[data-d]'); if (b) ope
 $('calPrev').onclick = () => { calMonth = ymAdd(calMonth, -1); paintCalendar(); };
 $('calNext').onclick = () => { calMonth = ymAdd(calMonth, 1); paintCalendar(); };
 $('calClose').onclick = () => $('cal').classList.remove('on');
+$('calLinkArchive').onclick = () => $('cal').classList.remove('on');
+$('calLinkShare').onclick = () => openShare(todayStr(), todayVerse);
 $('cal').onclick = e => { if (e.target.id === 'cal' || e.target.id === 'calBox') $('cal').classList.remove('on'); };
 if (UI.settingsEntry === 'calendar'){
   const b = document.createElement('button'); b.textContent = '알림'; b.onclick = openSettings; $('calExtra').appendChild(b);
@@ -752,6 +758,9 @@ if (UI.settingsEntry === 'calendar'){
 const viewSt = $('viewStage');
 viewSt.innerHTML = stageHTML();
 viewSt.querySelector('.install').remove();
+// 그날 화면에서도 '지난 말씀 · 나눔' 줄 유지: 지난 말씀 → 달력으로, 나눔 → 그 날짜의 나눔
+viewSt.querySelector('[data-go="archive"]').onclick = () => { $('viewer').classList.remove('on'); paintCalendar(); };
+viewSt.querySelector('[data-go="share"]').onclick = () => openShare(viewDate, viewVerse);
 let viewVerse = null, viewDate = null;
 function openViewer(ds){
   viewVerse = resolveVerse(ds); viewDate = ds;
@@ -772,10 +781,10 @@ viewSt.querySelector('.save').onclick = () => {
    ───────────────────────────────────────────── */
 let ratio = localStorage.getItem('ratio') || DEFAULT_RATIO;
 async function paintPreview(){
-  if (!todayVerse) return;
+  if (!shareVerse) return;
   const [W, H] = RATIOS[ratio]();
   const pw = 540, ph = Math.round(pw * H / W);
-  const src = await compose(todayVerse, pw, ph);
+  const src = await compose(shareVerse, pw, ph);
   const pv = $('pvCanvas'); pv.width = pw; pv.height = ph;
   pv.getContext('2d').drawImage(src, 0, 0);
 }
@@ -784,16 +793,25 @@ $('ratios').onclick = e => {
   const b = e.target.closest('[data-r]'); if (!b) return;
   ratio = b.dataset.r; localStorage.setItem('ratio', ratio); paintRatios(); paintPreview();
 };
-function openShare(){
+/* 나눔 시트는 '보고 있는 날짜' 기준: 오늘 화면이면 오늘, 지난 날 화면이면 그 날 */
+let shareDate = null, shareVerse = null;
+const isTodayShare = () => shareDate === todayStr();
+function openShare(ds, v){
+  shareDate = ds || todayStr(); shareVerse = v || todayVerse;
+  const [, m, d] = shareDate.split('-').map(Number);
+  $('shareTitle').textContent = isTodayShare() ? '오늘의 나눔' : m + '월 ' + d + '일의 나눔';
+  $('shareRule').innerHTML = isTodayShare()
+    ? '오늘 말씀에 대한 <b>내 글 하나</b>만 남길 수 있어요. 답글·댓글은 없습니다.'
+    : '지난 날의 나눔은 읽고 <b>함께 아멘</b>만 할 수 있어요. 글은 그날 하루 동안 남길 수 있습니다.';
   $('share').classList.add('on');
   $('sharePanel').style.transform = ''; $('sharePanel').scrollTop = 0;
   paintRatios(); paintPreview(); loadShares();
 }
 const closeShare = () => $('share').classList.remove('on');
 $('share').onclick = e => { if (e.target.id === 'share') closeShare(); };
-$('btnExport').onclick = () => { if (todayVerse) exportImage(todayVerse, todayStr(), ratio).catch(() => toast('저장하지 못했습니다')); };
+$('btnExport').onclick = () => { if (shareVerse) exportImage(shareVerse, shareDate, ratio).catch(() => toast('저장하지 못했습니다')); };
 $('btnLink').onclick = async () => {
-  const v = todayVerse;
+  const v = shareVerse;
   const text = v ? v.verseKo + ' (' + v.referenceKo + ')' : '시선 — 하루 한 장, 하루 한 말씀';
   try{
     if (navigator.share) { await navigator.share({ title: '시선', text, url: location.origin + '/' }); return; }
@@ -822,22 +840,23 @@ $('btnLink').onclick = async () => {
 const myId = () => todayStr() + '__' + uid;
 async function loadShares(){
   if (!uid){ $('shareList').innerHTML = ''; return; }
-  const t = todayStr();
+  const t = shareDate || todayStr(), live = t === todayStr();
+  const mineId = t + '__' + uid;
   try{
-    const mine = await getDoc(doc(db,'shares', myId()));
+    const mine = await getDoc(doc(db,'shares', mineId));
     $('myShareBox').innerHTML = '';
-    if (mine.exists()) $('myShareBox').appendChild(shareEl(mine.id, mine.data(), true));
-    else $('myShareBox').appendChild(writeBox());
-  }catch(e){ $('myShareBox').innerHTML = ''; $('myShareBox').appendChild(writeBox()); }
+    if (mine.exists()) $('myShareBox').appendChild(shareEl(mine.id, mine.data(), true, !live));
+    else if (live) $('myShareBox').appendChild(writeBox());
+  }catch(e){ $('myShareBox').innerHTML = ''; if (live) $('myShareBox').appendChild(writeBox()); }
   try{
     const q = await getDocs(query(collection(db,'shares'),
       where('date','==',t), where('hidden','==',false), limit(100)));
-    const rows = q.docs.filter(d => d.id !== myId())
+    const rows = q.docs.filter(d => d.id !== mineId)
       .sort((a,b) => (b.data().createdAt?.seconds||0) - (a.data().createdAt?.seconds||0));
     $('shareList').innerHTML = '';
     if (!rows.length){
       const e = document.createElement('div');
-      e.className = 'quiet'; e.textContent = '아직 다른 나눔이 없어요. 첫 나눔을 남겨보세요.';
+      e.className = 'quiet'; e.textContent = live ? '아직 다른 나눔이 없어요. 첫 나눔을 남겨보세요.' : '이 날에는 남겨진 나눔이 없어요.';
       $('shareList').appendChild(e);
     }
     rows.forEach(d => $('shareList').appendChild(shareEl(d.id, d.data(), false)));
@@ -866,7 +885,7 @@ function writeBox(){
   }, 0);
   return box;
 }
-function shareEl(id, s, mine){
+function shareEl(id, s, mine, past){
   const el = document.createElement('div');
   el.className = 'post' + (mine ? ' mine' : '');
   const who = document.createElement('div'); who.className = 'who';
@@ -884,7 +903,7 @@ function shareEl(id, s, mine){
         { label: '신고하기 — 불쾌한 내용', run: () => report(id, '불쾌한 내용') },
         { label: '신고하기 — 기타', run: () => report(id, '기타') }
       ]);
-  who.appendChild(more);
+  if (!(mine && past)) who.appendChild(more);   // 지난 날 내 글은 고치지 않음 (하루 한 글)
   const txt = document.createElement('div'); txt.className = 'txt'; txt.textContent = s.text || '';
   const pray = document.createElement('div'); pray.className = 'pray off'; pray.textContent = '함께 아멘';
   pray.setAttribute('role', 'button');
