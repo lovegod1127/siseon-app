@@ -162,8 +162,9 @@
   .write{padding:4px 0 0;margin-bottom:12px}
   .write textarea{width:100%;border:none;outline:none;resize:none;font-family:var(--sans);font-size:14px;line-height:1.7;min-height:64px;color:var(--paper);background:transparent}
   .write textarea::placeholder,.write input::placeholder{color:rgba(247,243,236,.4)}
-  .write .foot{display:flex;gap:8px;align-items:center;margin-top:8px;border-top:1px solid rgba(247,243,236,.12);padding-top:9px}
-  .write input{flex:1;border:none;border-bottom:1px solid rgba(247,243,236,.18);border-radius:0;padding:9px 2px;font-family:var(--sans);font-size:13px;min-width:0;background:transparent;color:var(--paper)}
+  .write .foot{display:flex;justify-content:flex-end;margin-top:8px;border-top:1px solid rgba(247,243,236,.12);padding-top:9px}
+  .write textarea{margin-top:10px}
+  .write input{display:block;width:100%;border:none;border-bottom:1px solid rgba(247,243,236,.18);border-radius:0;padding:9px 2px;font-family:var(--sans);font-size:13px;min-width:0;background:transparent;color:var(--paper)}
   .write button{min-height:44px;background:var(--paper);color:var(--ink);border-radius:9px;padding:0 16px;font-size:13px}
   .write button:disabled{opacity:.45}
   .post{padding:14px 0;border-top:1px solid rgba(247,243,236,.1)}
@@ -876,8 +877,10 @@ async function loadShares(){
 }
 function writeBox(){
   const box = document.createElement('div'); box.className = 'write';
-  box.innerHTML = '<textarea id="wText" maxlength="500" placeholder="오늘 말씀에 은혜받은 마음을 남겨보세요…"></textarea>' +
-    '<div class="foot"><input id="wName" maxlength="20" placeholder="표시할 이름"><button id="wSend">남기기</button></div>';
+  // 순서: 이름 → 내용 → 남기기 (이름은 이 기기에 저장돼 다음에도 채워짐)
+  box.innerHTML = '<input id="wName" maxlength="20" placeholder="표시할 이름">' +
+    '<textarea id="wText" maxlength="500" placeholder="오늘 말씀에 은혜받은 마음을 남겨보세요…"></textarea>' +
+    '<div class="foot"><button id="wSend">남기기</button></div>';
   setTimeout(() => {
     $('wName').value = localStorage.getItem('nick') || '';
     $('wSend').onclick = async () => {
