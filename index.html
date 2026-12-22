@@ -70,7 +70,12 @@
   .stage .note{font-family:var(--serif);font-size:16px;line-height:1.8;color:var(--paper-dim)}
 
   /* 말씀 가운데 시안 (UI.verseLayout = 'center') */
-  .layout-center .stage .verse{left:var(--side);right:var(--side);bottom:auto;top:50%;transform:translateY(-50%);text-align:center}
+  .layout-center .stage .verse{left:var(--side);right:var(--side);bottom:auto;top:50%;transform:translateY(-50%);text-align:left}
+  .layout-center .stage .verse .ref{display:none}
+  .stage .ref-b{display:none}
+  /* 가운데 시안: 출처는 화면 왼쪽 아래, 조금 크게 */
+  .layout-center .stage .ref-b{display:block;position:absolute;left:var(--side);right:calc(var(--side) + 62px);bottom:calc(var(--sb) + 70px);
+    font-family:var(--serif);font-size:17px;letter-spacing:.02em;color:var(--paper);text-shadow:0 1px 3px rgba(0,0,0,.28)}
   .layout-center .stage .scrim.b{height:100%;background:linear-gradient(rgba(var(--scrim-rgb),calc(var(--scrim-bot,.62)*.5)),rgba(var(--scrim-rgb),calc(var(--scrim-bot,.62)*.68)) 50%,rgba(var(--scrim-rgb),calc(var(--scrim-bot,.62)*.9)))}
   .stage .links{position:absolute;left:calc(var(--side) - 10px);bottom:calc(var(--sb) + 10px);display:flex;gap:2px}
   .stage .links button{min-height:44px;padding:0 10px;font-size:13.5px;color:var(--paper-dim);letter-spacing:.02em}
@@ -458,6 +463,7 @@ function stageHTML(){
       '<button class="close" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button></span></header>' +
     '<div class="install" id="installTip"></div>' +
     '<div class="verse"><p class="note"></p><p class="ko"></p><p class="ref"></p><div class="en"><p class="t"></p><p class="r"></p></div></div>' +
+    '<p class="ref-b"></p>' +
     '<nav class="links"><button data-go="archive">지난 말씀</button><button data-go="share">나눔</button></nav>' +
     '<div class="acts">' +
       '<button class="save" aria-label="저장"><svg class="ic"><use href="#i-download"/></svg></button>' +
@@ -471,6 +477,7 @@ function paintStage(st, ds, v){
   q('.note').textContent = '';
   q('.ko').textContent = v ? v.verseKo : '';
   q('.ref').textContent = v ? v.referenceKo : '';
+  q('.ref-b').textContent = v ? v.referenceKo : '';
   q('.en .t').textContent = v && v.verseEn ? v.verseEn : '';
   q('.en .r').textContent = v && v.verseEn ? v.referenceEn : '';
   q('.en').style.display = v && v.verseEn ? '' : 'none';
@@ -579,13 +586,13 @@ async function compose(v, W, H){
   const blocks = [];
   x.font = '400 ' + (21 * s) + 'px ' + serif;
   wrap(x, v.verseKo, maxW).forEach((l, i) => blocks.push({ l, f: x.font, c: PAPER, h: 21 * s * 1.62, gap: 0 }));
-  if (v.referenceKo) blocks.push({ l: v.referenceKo, f: '400 ' + (13 * s) + 'px ' + sans, c: DIM, h: 13 * s * 1.5, gap: 10 * s });
+  const center = UI.verseLayout === 'center';
+  if (v.referenceKo && !center) blocks.push({ l: v.referenceKo, f: '400 ' + (13 * s) + 'px ' + sans, c: DIM, h: 13 * s * 1.5, gap: 10 * s });
   if (v.verseEn && UI.english !== 'toggle'){
     x.font = '400 ' + (13 * s) + 'px ' + serif;
     wrap(x, v.verseEn, maxW).forEach((l, i) => blocks.push({ l, f: x.font, c: DIM, h: 13 * s * 1.6, gap: i ? 0 : 14 * s }));
     if (v.referenceEn) blocks.push({ l: v.referenceEn, f: x.font, c: DIM, h: 13 * s * 1.6, gap: 2 * s });
   }
-  const center = UI.verseLayout === 'center';
   const bottom = H - 58 * s;
   const total = blocks.reduce((n, k) => n + k.h + k.gap, 0);
   let y = center ? (H - total) / 2 : bottom - total;
@@ -602,8 +609,11 @@ async function compose(v, W, H){
     x.fillStyle = b; x.fillRect(0, sy, W, H - sy);
   }
   x.fillStyle = PAPER; x.font = '600 ' + (19 * s) + 'px ' + serif; x.fillText('시선', side, 46 * s);   // 작은 워드마크
-  if (center) x.textAlign = 'center';
-  blocks.forEach(k => { y += k.gap + k.h; x.font = k.f; x.fillStyle = k.c; x.fillText(k.l, center ? W / 2 : side, y - k.h * .28); });
+  blocks.forEach(k => { y += k.gap + k.h; x.font = k.f; x.fillStyle = k.c; x.fillText(k.l, side, y - k.h * .28); });
+  if (center && v.referenceKo){   // 가운데 시안: 출처는 왼쪽 아래, 조금 크게
+    x.font = '400 ' + (16 * s) + 'px ' + serif; x.fillStyle = PAPER;
+    x.fillText(v.referenceKo, side, H - 58 * s);
+  }
 
   x.textAlign = 'center'; x.fillStyle = 'rgba(247,243,236,.6)';
   x.font = '400 ' + (10.5 * s) + 'px ' + sans;

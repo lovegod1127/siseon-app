@@ -109,7 +109,10 @@
   .nd-phone .en{font-family:'Noto Serif KR',serif}
   .nd-phone .ac{position:absolute;right:6%;bottom:12%;width:22px;height:22px;border-radius:50%;border:1px solid rgba(247,243,236,.55)}
   .nd-phone.center .sb{height:100%;background:linear-gradient(rgba(8,14,12,.3),rgba(8,14,12,.42) 50%,rgba(8,14,12,.55))}
-  .nd-phone.center .v{left:9%;right:9%;bottom:auto;top:50%;transform:translateY(-50%);text-align:center}
+  .nd-phone.center .v{left:9%;right:9%;bottom:auto;top:50%;transform:translateY(-50%);text-align:left}
+  .nd-phone.center .v .rf{display:none}
+  .nd-phone .rf2{display:none}
+  .nd-phone.center .rf2{display:block;position:absolute;left:9%;bottom:12.5%;font-family:'Noto Serif KR',serif;font-size:9px;color:#F7F3EC}
   .nd-fp{position:relative;cursor:crosshair;border-radius:10px;overflow:hidden;background:#eee;line-height:0}
   .nd-fp img{width:100%;display:block}
   .nd-fp i{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px rgba(14,26,22,.6);pointer-events:none}
@@ -558,7 +561,7 @@ function makeND(rootId){
       '<button type="button" data-l="bottom" class="on">말씀 아래</button><button type="button" data-l="center">말씀 가운데</button></span></div>' +
     '<div class="nd-row">' +
       '<div><div class="nd-phone"><img alt=""><div class="st"></div><div class="sb"></div><span class="mk">시선</span>' +
-        '<div class="v"><p class="ko"></p><p class="rf"></p><p class="en"></p></div><span class="ac"></span></div>' +
+        '<div class="v"><p class="ko"></p><p class="rf"></p><p class="en"></p></div><p class="rf2"></p><span class="ac"></span></div>' +
         '<small>휴대폰 화면에서 이렇게 보여요</small></div>' +
       '<div><div class="nd-fp"><img alt=""><div class="frame"></div><i></i></div>' +
         '<small>사진을 눌러 <b>중심</b>을 정하세요. 점선 안이 휴대폰 화면에 보이는 부분이에요. 인물·수평선·주요 피사체에 두면 잘리지 않아요.</small></div>' +
@@ -601,7 +604,7 @@ function makeND(rootId){
     set focal(v){ st.focal = { x: Number(v.x) || .5, y: Number(v.y) || .5 }; paint(); },
     update(img, v){
       st.img = img;
-      q('.ko').textContent = v.ko || ''; q('.rf').textContent = v.ref || '';
+      q('.ko').textContent = v.ko || ''; q('.rf').textContent = v.ref || ''; q('.rf2').textContent = v.ref || '';
       q('.en').textContent = v.en ? v.en + (v.enRef ? '  ' + v.enRef : '') : '';
       paint();
     }
