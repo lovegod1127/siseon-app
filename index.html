@@ -154,6 +154,19 @@
   #cal .extra{margin-top:20px;text-align:center}
   #cal .extra a,#cal .extra button{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;font-size:13px;color:var(--fg-dim);text-decoration:none}
 
+  /* 휴대폰을 가로로 눕혔을 때: 버튼은 아래 한 줄로, 달력은 줄 간격을 좁히고 넘치면 밀어서 봄 */
+  @media (orientation:landscape) and (max-height:500px){
+    .stage .top{top:calc(var(--st) + 12px)}
+    .stage .acts{flex-direction:row}
+    .install{top:calc(var(--st) + 52px)}
+    #cal{overflow-y:auto}
+    #cal .box{position:relative;padding-top:calc(var(--st) + 4px);padding-bottom:calc(var(--sb) + 12px)}
+    #cal .head{position:absolute;right:18px;top:calc(var(--st) + 4px)}
+    #cal .month{margin:0 0 6px}
+    #cal .d{height:max(38px,min(48px,calc((100vh - 110px) / 6)))}
+    .cal-links{display:none}
+  }
+
   /* 지난 말씀 풀스크린 */
   #viewer{z-index:45}
 
@@ -1050,6 +1063,7 @@ function openViewer(ds){
   bindAmen(viewSt, viewVerse);
   markRead(ds);
   $('viewer').classList.add('on');
+  fitVerse(viewSt);   // 창이 열린 뒤라야 크기를 잴 수 있음
 }
 viewSt.querySelector('.close').onclick = () => { $('viewer').classList.remove('on'); paintCalendar(); };
 viewSt.querySelector('.save').onclick = () => { if (viewVerse) openExport(viewDate, viewVerse); };
@@ -1436,7 +1450,13 @@ async function loadSettings(){
     });
     if (going) return;
     while (depth < open.length) history.pushState({ d: ++depth }, '');
-    if (depth > open.length){ going = true; history.go(open.length - depth); setTimeout(() => { if (going){ going = false; depth = open.length; } }, 600); }
+    if (depth > open.length){
+      // 뒤로 이동이 끝났다는 신호(popstate)가 올 때까지 기다림. 느린 휴대폰에서 두 번 이동해 앱 밖으로 나가지 않게,
+      // 신호가 없으면 넉넉히 기다린 뒤 실제 위치를 다시 읽음
+      const turn = going = {};
+      history.go(open.length - depth);
+      setTimeout(() => { if (going === turn){ going = false; depth = (history.state && history.state.d) || 0; sync(); } }, 4000);
+    }
   };
   const mo = new MutationObserver(sync);
   all.forEach(el => mo.observe(el, { attributes: true, attributeFilter: ['class'] }));
