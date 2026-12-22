@@ -86,13 +86,15 @@
   .stage.viewer .links [data-go="archive"],.cal-links .here{color:var(--paper)}
 
   /* 하트·말풍선·저장: 화면 아래쪽에 붙여서, 간격 좁게. 아이콘은 작아도 누르는 범위는 52px */
-  .stage .acts{position:absolute;right:calc(var(--side) - 14px);bottom:calc(var(--sb) + 6px);display:flex;flex-direction:column;align-items:center;gap:0}
+  /* 눈에 보이는 저장 아이콘(받침선)과 '지난 말씀' 글씨의 아랫선을 맞춤 */
+  .stage .acts{position:absolute;right:calc(var(--side) - 14px);bottom:calc(var(--sb) + 9px);display:flex;flex-direction:column;align-items:center;gap:0}
   .stage .save,.stage .talk{width:52px;height:52px;display:flex;align-items:center;justify-content:center;color:var(--paper)}
   .stage .amen{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;
     color:var(--paper);transition:transform .15s,color .2s}
   .stage .amen:active{transform:scale(.92)}
   .stage .amen.on{color:var(--gold)}
   .stage .amen.on svg{fill:currentColor}
+  .stage .acts svg.ic{width:28px;height:28px}
   .stage .amen-n{font-size:12px;color:var(--paper-dim);min-height:0;margin-top:-4px}
   .stage .amen-n:empty{display:none}
   @keyframes amenPop{0%{transform:scale(1)}35%{transform:scale(.88)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
