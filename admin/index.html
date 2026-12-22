@@ -6,7 +6,7 @@
 <title>시선 관리자</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Crimson+Text&family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Text&family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@500;600&family=Noto+Serif+KR:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root{ --ink:#2b2a26; --sub:#8a857a; --accent:#2F4A45; --line:#e6e0d4; --bg:#F2EFE8; }
   *{margin:0;padding:0;box-sizing:border-box}
@@ -90,6 +90,34 @@
   @media(max-width:820px){.mbody{grid-template-columns:1fr}}
   .mbody canvas,.mbody .cur{width:100%;border-radius:12px;box-shadow:0 10px 26px rgba(60,50,30,.22);display:block;background:#eee}
   .mfields{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  /* ── 새 디자인 미리보기 (앱 화면과 같은 배치) ── */
+  .nd{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:16px}
+  .nd-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+  .nd-head b{font-size:13.5px;color:var(--accent)}
+  .nd-seg{display:flex;gap:4px}
+  .nd-seg button{padding:5px 10px;font-size:12px;background:#fff;color:#6b6455;border:1px solid var(--line)}
+  .nd-seg button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .nd-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  .nd-phone{position:relative;aspect-ratio:9/19.5;border-radius:18px;overflow:hidden;background:linear-gradient(170deg,#1c2e28,#13231e 45%,#0E1A16);box-shadow:0 8px 20px rgba(14,26,22,.25)}
+  .nd-phone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .nd-phone .st{position:absolute;left:0;right:0;top:0;height:24%;background:linear-gradient(rgba(8,14,12,.45),rgba(8,14,12,0))}
+  .nd-phone .sb{position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(rgba(8,14,12,0),rgba(8,14,12,.34) 45%,rgba(8,14,12,.62))}
+  .nd-phone .mk{position:absolute;left:9%;top:4%;font-family:'Noto Serif KR',serif;font-weight:600;font-size:11px;color:#F7F3EC}
+  .nd-phone .v{position:absolute;left:9%;right:24%;bottom:12%;color:#F7F3EC;text-shadow:0 1px 3px rgba(0,0,0,.28)}
+  .nd-phone .ko{font-family:'Noto Serif KR',serif;font-size:11px;line-height:1.6;word-break:keep-all}
+  .nd-phone .rf,.nd-phone .en{font-size:7.5px;color:rgba(247,243,236,.72);margin-top:5px;line-height:1.5}
+  .nd-phone .en{font-family:'Noto Serif KR',serif}
+  .nd-phone .ac{position:absolute;right:6%;bottom:12%;width:22px;height:22px;border-radius:50%;border:1px solid rgba(247,243,236,.55)}
+  .nd-phone.center .sb{height:100%;background:linear-gradient(rgba(8,14,12,.3),rgba(8,14,12,.42) 50%,rgba(8,14,12,.55))}
+  .nd-phone.center .v{left:9%;right:9%;bottom:auto;top:50%;transform:translateY(-50%);text-align:left}
+  .nd-phone.center .v .rf{font-family:'Noto Serif KR',serif;font-size:9px;color:#F7F3EC;margin-top:6px}
+  .nd-phone .rf2{display:none}
+  .nd-fp{position:relative;cursor:crosshair;border-radius:10px;overflow:hidden;background:#eee;line-height:0}
+  .nd-fp img{width:100%;display:block}
+  .nd-fp i{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px rgba(14,26,22,.6);pointer-events:none}
+  .nd-fp .frame{position:absolute;border:1.5px dashed rgba(255,255,255,.9);box-shadow:0 0 0 999px rgba(0,0,0,.35);pointer-events:none}
+  .nd small{display:block;font-size:11.5px;color:var(--sub);margin-top:6px;line-height:1.5}
+  .nd .empty2{grid-column:1/-1;padding:30px 10px;text-align:center;color:var(--sub);font-size:12.5px}
 </style>
 </head>
 <body>
@@ -117,7 +145,7 @@
         <div class="card">
           <h3>1. 사진</h3>
           <input type="file" id="photo" accept="image/*">
-          <div class="hint">채수호 집사님 원본을 그대로 올리세요. 브라우저에서 1080×1350으로 줄여 저장하므로 서버 용량을 아낍니다.</div>
+          <div class="hint">채수호 집사님 원본을 그대로 올리세요. 카드는 1080×1350으로 만들고, 원본 사진은 자르지 않고 줄여서 함께 보관합니다(앱 새 디자인 배경).</div>
           <div class="msg info" id="autoInfo" style="display:none;margin:12px 0 0"></div>
         </div>
 
@@ -134,7 +162,7 @@
           <textarea id="verseKr" placeholder="말씀을 입력하거나 위에서 골라주세요"></textarea>
           <label>한글 장절 표기</label>
           <input type="text" id="refKr" placeholder="시편 121:1-2">
-          <label>영문 말씀</label>
+          <label>영문 말씀 (KJV — 말씀을 고르면 자동으로 채워져요)</label>
           <textarea id="verseEn" placeholder="English verse"></textarea>
           <label>영문 장절 표기</label>
           <input type="text" id="refEn" placeholder="Psalms 121:1-2">
@@ -165,6 +193,7 @@
       <div class="preview">
         <canvas id="cv" width="1080" height="1350"></canvas>
         <div class="hint" id="sizeHint">사진을 올리면 미리보기가 나타납니다.</div>
+        <div id="nd1"></div>
       </div>
     </div>
   </section>
@@ -245,6 +274,7 @@
         <canvas id="edCv" width="1080" height="1350" style="display:none"></canvas>
         <img class="cur" id="edCur" alt="현재 카드">
         <div class="hint" id="edHint"></div>
+        <div id="nd2"></div>
       </div>
       <div class="mfields">
         <div id="edMsg" class="msg"></div>
@@ -252,7 +282,7 @@
         <select id="edVerse"></select>
         <label>한글 말씀</label><textarea id="edKr"></textarea>
         <label>한글 장절</label><input type="text" id="edRef">
-        <label>영문 말씀 (없으면 비워두세요)</label><textarea id="edEn"></textarea>
+        <label>영문 말씀 (KJV — 비어 있으면 자동으로 채워져요)</label><textarea id="edEn"></textarea>
         <label>영문 장절</label><input type="text" id="edRefEn">
         <label>글씨 색</label><select id="edStyle"></select>
         <label>인스타 계정</label><input type="text" id="edIg">
@@ -278,6 +308,7 @@
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { KJV } from "../kjv.js";   // 영어 말씀(KJV) 자동 채우기
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, collection, addDoc,
@@ -516,8 +547,73 @@ $('verseList').onclick = e => {
   const item = e.target.closest('.vitem'); if (!item) return;
   const v = VERSES.find(x => x.ref === item.dataset.ref);
   $('verseKr').value = v.text; $('refKr').value = v.ref;
+  // 영어 말씀은 KJV에서 자동으로 채움 (고쳐 써도 됨)
+  const k = KJV[v.ref]; $('verseEn').value = k ? k.en : ''; $('refEn').value = k ? k.ref : '';
   draw();
 };
+
+/* ---------------- 새 디자인 미리보기 + 사진 중심 고르기 ----------------
+   앱(새 디자인)과 같은 배치로 보여줍니다. 왼쪽: 휴대폰 화면, 오른쪽: 원본에서 중심 고르기.
+   '말씀 아래 / 말씀 가운데'는 비교용 시안 전환입니다(앱 쪽 설정은 index.html 의 UI.verseLayout). */
+function makeND(rootId){
+  const root = $(rootId);
+  root.className = 'nd';
+  root.innerHTML =
+    '<div class="nd-head"><b>새 디자인 미리보기</b><span class="nd-seg">' +
+      '<button type="button" data-l="center" class="on">말씀 가운데</button><button type="button" data-l="bottom">말씀 아래</button></span></div>' +
+    '<div class="nd-row">' +
+      '<div><div class="nd-phone"><img alt=""><div class="st"></div><div class="sb"></div><span class="mk">시선</span>' +
+        '<div class="v"><p class="ko"></p><p class="rf"></p><p class="en"></p></div><p class="rf2"></p><span class="ac"></span></div>' +
+        '<small>휴대폰 화면에서 이렇게 보여요</small></div>' +
+      '<div><div class="nd-fp"><img alt=""><div class="frame"></div><i></i></div>' +
+        '<small>사진을 눌러 <b>중심</b>을 정하세요. 점선 안이 휴대폰 화면에 보이는 부분이에요. 인물·수평선·주요 피사체에 두면 잘리지 않아요.</small></div>' +
+    '</div>';
+  const q = s => root.querySelector(s);
+  const st = { focal: { x: .5, y: .5 }, img: null, layout: 'center' };
+  const paint = () => {
+    const has = !!(st.img && st.img.src);
+    q('.nd-row').style.display = has ? '' : 'none';
+    if (!q('.empty2')){ const e = document.createElement('div'); e.className = 'empty2'; e.textContent = '사진이 있어야 새 디자인 미리보기가 나옵니다.'; root.appendChild(e); }
+    q('.empty2').style.display = has ? 'none' : '';
+    if (!has) return;
+    const f = st.focal;
+    q('.nd-phone').classList.toggle('center', st.layout === 'center');
+    const pi = q('.nd-phone img'); if (pi.src !== st.img.src) pi.src = st.img.src;
+    pi.style.objectPosition = (f.x * 100) + '% ' + (f.y * 100) + '%';
+    const fi = q('.nd-fp img'); if (fi.src !== st.img.src) fi.src = st.img.src;
+    q('.nd-fp i').style.left = (f.x * 100) + '%'; q('.nd-fp i').style.top = (f.y * 100) + '%';
+    // 휴대폰(9:19.5)으로 잘리는 범위를 점선으로
+    const iw = st.img.naturalWidth || st.img.width, ih = st.img.naturalHeight || st.img.height;
+    const ar = 9 / 19.5;
+    let w = 1, h = 1;
+    if (iw / ih > ar) w = (ih * ar) / iw; else h = (iw / ar) / ih;
+    const l = Math.min(1 - w, Math.max(0, f.x - w / 2)), t = Math.min(1 - h, Math.max(0, f.y - h / 2));
+    Object.assign(q('.frame').style, { left: l*100 + '%', top: t*100 + '%', width: w*100 + '%', height: h*100 + '%' });
+  };
+  q('.nd-fp').onclick = e => {
+    const r = q('.nd-fp').getBoundingClientRect();
+    st.focal = { x: Math.round(((e.clientX - r.left) / r.width) * 100) / 100, y: Math.round(((e.clientY - r.top) / r.height) * 100) / 100 };
+    paint();
+  };
+  q('.nd-seg').onclick = e => {
+    const b = e.target.closest('[data-l]'); if (!b) return;
+    st.layout = b.dataset.l;
+    root.querySelectorAll('.nd-seg button').forEach(x => x.classList.toggle('on', x === b));
+    paint();
+  };
+  return {
+    get focal(){ return st.focal; },
+    set focal(v){ st.focal = { x: Number(v.x) || .5, y: Number(v.y) || .5 }; paint(); },
+    update(img, v){
+      st.img = img;
+      q('.ko').textContent = v.ko || ''; q('.rf').textContent = v.ref || ''; q('.rf2').textContent = v.ref || '';
+      q('.en').textContent = v.en ? v.en + (v.enRef ? '  ' + v.enRef : '') : '';
+      paint();
+    }
+  };
+}
+const nd1 = makeND('nd1'), nd2 = makeND('nd2');
+nd1.update(null, {}); nd2.update(null, {});
 
 /* ---------------- 카드 그리기 (채수호 스타일) ---------------- */
 const W = 1080, H = 1350;
@@ -533,7 +629,7 @@ $('photo').onchange = async e => {
   }catch(err){}
   const img = new Image();
   img.onload = () => {
-    photo = img;
+    photo = img; nd1.focal = { x: .5, y: .5 };
     const a = analyzePhoto(img, hour);
     autoScores = a.tags;
     const top = Object.entries(a.tags).sort((x,y)=>y[1]-x[1]).slice(0,4).map(x=>x[0]);
@@ -652,6 +748,7 @@ async function renderTo(canvas, photoImg, o) {
 }
 
 async function draw() {
+  nd1.update(photo, { ko: $('verseKr').value, ref: $('refKr').value, en: $('verseEn').value, enRef: $('refEn').value });
   if (!photo) return;
   await renderTo(cv, photo, {
     krText: $('verseKr').value, krRef: $('refKr').value,
@@ -668,15 +765,18 @@ const loadImageFile = file => new Promise((res, rej) => {
 const loadImageUrl = url => new Promise((res, rej) => {
   const im = new Image(); im.crossOrigin = 'anonymous';
   im.onload = () => res(im); im.onerror = () => rej(new Error('cors'));
-  im.src = url;
+  // Storage 사진은 CORS로 막혀 있어 같은 주소의 /api/photo 로 받아옴
+  im.src = url.startsWith('https://firebasestorage.googleapis.com/') ? '/api/photo?u=' + encodeURIComponent(url) : url;
 });
 
-/* 글씨 없는 원본(1080x1350) — 나중에 다시 고칠 수 있도록 같이 보관 */
+/* 글씨 없는 원본 — 자르지 않고 긴 변 2400px 이하로만 줄여 보관.
+   앱 새 디자인은 이 사진을 화면·비율에 맞춰 '사진 중심(focalPoint)' 기준으로 잘라 씁니다. */
+const BASE_MAX = 2400;
 async function baseBlob(img){
-  const c = document.createElement('canvas'); c.width = W; c.height = H;
-  const x = c.getContext('2d');
-  const s = Math.max(W / img.width, H / img.height);
-  x.drawImage(img, (W - img.width * s) / 2, 0, img.width * s, img.height * s);
+  const s = Math.min(1, BASE_MAX / Math.max(img.width, img.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
   return await new Promise(r => c.toBlob(r, 'image/jpeg', 0.86));
 }
 
@@ -730,7 +830,7 @@ $('btnPublish').onclick = async () => {
     await publishCard(date, blob, photo, {
       verseKr: $('verseKr').value.trim(), refKr: $('refKr').value.trim(),
       verseEn: $('verseEn').value.trim(), refEn: $('refEn').value.trim(),
-      moods: activeMoods, style: $('style').value,
+      moods: activeMoods, style: $('style').value, focalPoint: nd1.focal,
       credit: $('credit').value, igHandle: $('ig').value, year: Number($('year').value),
       createdAt: serverTimestamp()
     });
@@ -769,7 +869,7 @@ $('edVerse').innerHTML = '<option value="">— 직접 입력 —</option>' +
 $('edStyle').innerHTML = styleOpts('auto');
 
 async function openEdit(date){
-  edDate = date; edImg = null;
+  edDate = date; edImg = null; nd2.focal = { x: .5, y: .5 }; nd2.update(null, {});
   $('edMsg').className = 'msg'; $('edMsg').textContent = '';
   $('edPhoto').value = '';
   $('edDate').textContent = date + ' 카드 고치기';
@@ -778,10 +878,13 @@ async function openEdit(date){
   try { c = (await getDoc(doc(db, 'cards', date))).data() || {}; }
   catch(e){ return show($('edMsg'), 'err', '불러오기 실패: ' + (e.code || e.message)); }
   $('edKr').value = c.verseKr || ''; $('edRef').value = c.refKr || '';
-  $('edEn').value = c.verseEn || ''; $('edRefEn').value = c.refEn || '';
+  // 영문이 비어 있으면 KJV에서 미리 채워 둠 (저장해야 실제 카드에 들어감)
+  const kj = !c.verseEn && KJV[c.refKr];
+  $('edEn').value = c.verseEn || (kj ? kj.en : ''); $('edRefEn').value = c.refEn || (kj ? kj.ref : '');
   $('edIg').value = c.igHandle || 'genuine_beautiful';
   $('edStyle').innerHTML = styleOpts(c.style || 'auto');
   $('edVerse').value = VSORT.some(v => v.ref === c.refKr) ? c.refKr : '';
+  nd2.focal = c.focalPoint || { x: .5, y: .5 };
   $('edCur').src = c.imageUrl || '';
   $('edCv').style.display = 'none'; $('edCur').style.display = 'block';
   $('edHint').textContent = '지금 발행된 카드입니다.';
@@ -803,6 +906,7 @@ async function openEdit(date){
 }
 
 async function edDraw(){
+  nd2.update(edImg, { ko: $('edKr').value, ref: $('edRef').value, en: $('edEn').value, enRef: $('edRefEn').value });
   if (!edImg) return;
   $('edCv').style.display = 'block'; $('edCur').style.display = 'none';
   await renderTo($('edCv'), edImg, {
@@ -847,7 +951,7 @@ $('edSave').onclick = async () => {
     await publishCard(edDate, blob, edImg, {
       verseKr: $('edKr').value.trim(), refKr: $('edRef').value.trim(),
       verseEn: $('edEn').value.trim(), refEn: $('edRefEn').value.trim(),
-      style: $('edStyle').value, igHandle: $('edIg').value
+      style: $('edStyle').value, igHandle: $('edIg').value, focalPoint: nd2.focal
     });
     show($('edMsg'), 'ok', '저장했습니다.');
     await loadCards();
@@ -998,7 +1102,7 @@ $('btnPubAll').onclick = async () => {
       setBar('pubBar', Math.round((done / live.length) * 100));
       const v = VERSES.find(x => x.ref === it.ref);
       await publishCard(it.date, it.blob, it.img, {
-        verseKr: v.text, refKr: v.ref, verseEn: '', refEn: '',
+        verseKr: v.text, refKr: v.ref, verseEn: (KJV[v.ref] || {}).en || '', refEn: (KJV[v.ref] || {}).ref || '',
         moods: v.tags, style: it.style,
         credit: 'bible_film', igHandle: $('bIg').value, year: Number(it.date.slice(0,4)),
         createdAt: serverTimestamp()
