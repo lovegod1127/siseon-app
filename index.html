@@ -54,6 +54,7 @@
   .stage .scrim.b{bottom:0;height:62%;background:linear-gradient(rgba(var(--scrim-rgb),0),rgba(var(--scrim-rgb),calc(var(--scrim-bot,.62)*.55)) 45%,rgba(var(--scrim-rgb),var(--scrim-bot,.62)))}
   .stage .top{position:absolute;left:var(--side);right:var(--side);top:calc(var(--st) + 14px);display:flex;justify-content:space-between;align-items:center;gap:12px}
   .stage .mark{font-family:var(--serif);font-size:21px;font-weight:600;letter-spacing:.04em;color:var(--paper)}
+  .stage .mark .tag{margin-left:8px;font-size:11.5px;font-weight:400;letter-spacing:0;color:var(--paper-dim)}
   .stage .date{font-size:13px;letter-spacing:.08em;color:var(--paper-dim);white-space:nowrap}
   .stage .right{display:flex;align-items:center;gap:4px}
   .stage .close{width:44px;height:44px;margin-right:-12px;display:none;align-items:center;justify-content:center;color:var(--paper)}
@@ -682,6 +683,7 @@ function bindAmen(st, v){
    ───────────────────────────────────────────── */
 const todaySt = $('today');
 todaySt.innerHTML = stageHTML();
+todaySt.querySelector('.mark').insertAdjacentHTML('beforeend', '<span class="tag">하루 한 장, 하루 한 말씀</span>');
 let todayVerse = null;
 paintStage(todaySt, todayStr(), null);
 async function loadToday(){
