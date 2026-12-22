@@ -272,10 +272,6 @@
   @keyframes introIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
   .intro .top>*{animation:introIn .6s ease both}
   .intro .tag{animation-delay:.12s}.intro .verse{animation-delay:.28s}
-  /* 아이폰 홈 화면 앱: 화면 높이를 상태 표시줄만큼 짧게 잡아 아래에 검은 띠가 생기는 경우가 있음.
-     빠진 만큼(--gapb)을 아래로 늘려 사진·창이 바닥까지 닿게 함 (보통 컴퓨터·브라우저에선 0) */
-  .stage,.layer,.menu,.intro{bottom:calc(-1 * var(--gapb,0px))}
-  .cal-links{bottom:calc(var(--sb) + 10px - var(--gapb,0px))}
   /* 아이폰 홈 화면 앱(iOS 26 등)에서 화면 높이가 상태 표시줄만큼 짧게 잡히는 문제: 화면 전체 높이를 그만큼 늘림 */
   @media (display-mode: standalone){ html{min-height:calc(100% + env(safe-area-inset-top))} }
   /* 점검 화면: '시선' 글자를 빠르게 5번 누르면 보임 (일반 사용자는 볼 일 없음) */
@@ -426,17 +422,6 @@
 /* 언어: 설정에서 고름('ko' 기본 / 'en'). 영어면 화면 글자를 data-en 값으로 바꿈. 앱 이름 '시선'은 그대로 */
 (function(){
   var en = false; try{ en = localStorage.getItem('lang') === 'en'; }catch(e){}
-  // 아이폰 홈 화면 앱에서 화면 높이가 실제보다 짧게 잡히면 그 차이를 --gapb로 채움
-  var fixGap = function(){
-    var gap = 0;
-    if (window.navigator.standalone && window.screen){
-      var land = window.innerWidth > window.innerHeight;
-      var full = land ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
-      gap = Math.max(0, Math.min(80, full - window.innerHeight));
-    }
-    document.documentElement.style.setProperty('--gapb', gap + 'px');
-  };
-  fixGap(); window.addEventListener('resize', fixGap); window.addEventListener('orientationchange', function(){ setTimeout(fixGap, 300); });
   // 글씨 크기는 화면이 그려지기 전에 먼저 맞춤 (처음 값 '보통')
   var fs = { small: .8, medium: .9, large: 1 }, k = 'medium'; try{ k = localStorage.getItem('fontSize') || 'medium'; }catch(e){}
   document.documentElement.style.setProperty('--vs', fs[k] || .9);
@@ -1526,7 +1511,6 @@ window.dispatchEvent(new Event('stage-ready'));
       'clientHeight: ' + document.documentElement.clientHeight,
       'visualViewport: ' + (window.visualViewport ? Math.round(visualViewport.height) + ' (top ' + Math.round(visualViewport.offsetTop) + ')' : '-'),
       'safe-area 위: ' + Math.round(pr.top) + '  아래: ' + Math.round(innerHeight - pr.bottom),
-      '--gapb: ' + cs.getPropertyValue('--gapb'),
       'html 높이: ' + Math.round(document.documentElement.getBoundingClientRect().height),
       'today: ' + r('today'),
       'UA: ' + navigator.userAgent.replace(/^.*?\(/, '(').slice(0, 90),
