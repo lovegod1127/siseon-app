@@ -111,6 +111,9 @@
   .stage .amen.on{color:var(--gold)}
   .stage .amen.on svg{fill:currentColor}
   .stage .acts svg.ic{width:28px;height:28px}
+  /* 아직 안 본 새 나눔이 있으면 말풍선 오른쪽 위에 빨간 점 */
+  .stage .talk{position:relative}
+  .stage .talk.new::after{content:'';position:absolute;top:12px;right:11px;width:9px;height:9px;border-radius:50%;background:#E5383B;box-shadow:0 0 0 1.5px rgba(0,0,0,.35)}
   .stage .amen-n{font-size:12px;color:var(--paper-dim);min-height:0;margin-top:-4px}
   .stage .amen-n:empty{display:none}
   @keyframes amenPop{0%{transform:scale(1)}35%{transform:scale(.88)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
@@ -999,6 +1002,7 @@ onAuthStateChanged(auth, u => {
   loadSettings();
   todaySt._refreshAmen && todaySt._refreshAmen();
   if ($('share').classList.contains('on')) loadShares();
+  checkNewShares(true);
 });
 
 /* ─────────────────────────────────────────────
@@ -1057,6 +1061,7 @@ function openViewer(ds){
   paintStage(viewSt, ds, viewVerse);
   bindAmen(viewSt, viewVerse);
   markRead(ds);
+  paintNewShares();
   $('viewer').classList.add('on');
   fitVerse(viewSt);   // 창이 열린 뒤라야 크기를 잴 수 있음
 }
@@ -1197,8 +1202,44 @@ async function loadShares(){
       $('shareList').appendChild(e);
     }
     rows.forEach(d => $('shareList').appendChild(shareEl(d.id, d.data(), false)));
+    if (live && $('share').classList.contains('on')) markSharesSeen(t, rows.map(d => d.id));
   }catch(e){ if (run === sharesRun) shareNote($('shareList'), L('나눔을 불러오지 못했어요.','Couldn\'t load reflections.'), true); }
 }
+/* 새 나눔 빨간 점 — 오늘 나눔에 아직 안 본 글(내 글·신고한 글 빼고)이 있으면 말풍선에 표시, 나눔을 열면 사라짐.
+   본 글은 이 휴대폰에만 기억. 앱을 열 때·다시 돌아올 때 확인하고, 켜 둔 동안은 3분에 한 번만 확인 */
+const NEW_CHECK_MS = 3 * 60 * 1000;
+let newDay = null, newCheckedAt = 0;   // newDay: 새 글이 있는 날짜
+let seenShares = { day: null, ids: [] };
+try{ const s = JSON.parse(localStorage.getItem('seenShares')); if (s && Array.isArray(s.ids)) seenShares = s; }catch(e){}
+function paintNewShares(){
+  [[todaySt, todayStr()], [viewSt, viewDate]].forEach(([st, ds]) => {
+    const on = newDay === todayStr() && ds === newDay, b = st.querySelector('.talk');
+    b.classList.toggle('new', on);
+    b.setAttribute('aria-label', on ? L('나눔, 새 글 있음','Reflections, new') : L('나눔','Reflections'));
+  });
+}
+function markSharesSeen(day, ids){
+  seenShares = { day, ids: [...new Set([...(seenShares.day === day ? seenShares.ids : []), ...ids])] };
+  try{ localStorage.setItem('seenShares', JSON.stringify(seenShares)); }catch(e){}
+  newDay = null; paintNewShares();
+}
+async function checkNewShares(now){
+  const t = todayStr();
+  if (newDay && newDay !== t){ newDay = null; newCheckedAt = 0; paintNewShares(); }   // 자정이 지나면 어제 점은 지움
+  if (!uid || document.visibilityState === 'hidden' || newDay === t) return;          // 이미 점이 떠 있으면 다시 묻지 않음
+  if (!now && Date.now() - newCheckedAt < NEW_CHECK_MS) return;
+  newCheckedAt = Date.now();
+  try{
+    const q = await getDocs(query(collection(db,'shares'),
+      where('date','==',t), where('hidden','==',false), limit(100)));
+    if (t !== todayStr()) return;
+    const seen = seenShares.day === t ? seenShares.ids : [];
+    if (q.docs.some(d => d.id !== t + '__' + uid && !reported.has(d.id) && !seen.includes(d.id))) newDay = t;
+    paintNewShares();
+  }catch(e){}   // 확인하지 못하면 점 없이 그대로
+}
+document.addEventListener('visibilitychange', () => checkNewShares());
+setInterval(checkNewShares, 30000);
 function writeBox(){
   const box = document.createElement('div'); box.className = 'write';
   // 순서: 이름 → 내용 → 남기기 (이름은 이 기기에 저장돼 다음에도 채워짐)
