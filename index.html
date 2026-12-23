@@ -453,9 +453,12 @@ import { getAuth, signInAnonymously, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getMessaging, getToken, onMessage, isSupported }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
-import { getFirestore, doc, getDoc, setDoc, deleteDoc, updateDoc, collection, addDoc,
-         query, where, orderBy, limit, getDocs, getCountFromServer, serverTimestamp }
-  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+/* 한 번씩 묻고 답하는 방식(lite). 실시간 방식은 연결이 한 번만 끊겨도 '인터넷 없음'으로 보고
+   빈 목록을 돌려줘서, 나눔을 불러오지 못했다고 나오는 일이 있었음 */
+import { getFirestore, doc, setDoc, deleteDoc, updateDoc, collection, addDoc,
+         query, where, orderBy, limit, serverTimestamp,
+         getDoc as getDocOnce, getDocs as getDocsOnce, getCount as getCountOnce }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-lite.js";
 import { KJV } from "./kjv.js";
 
 const firebaseConfig = {
@@ -531,11 +534,24 @@ function toast(msg){
   const t = $('toast'); t.textContent = msg; t.classList.add('on');
   clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('on'), msg.length > 16 ? 3500 : 2000);
 }
+/* 연결이 잠깐 끊긴 것이면 조금 쉬었다 두 번까지 다시 함. 권한 문제는 다시 해도 같으므로 바로 알림 */
+async function again(run){
+  for (let n = 0; ; n++){
+    try{ return await run(); }
+    catch(e){
+      if (n >= 2 || navigator.onLine === false || e.code === 'permission-denied' || e.code === 'unauthenticated') throw e;
+      await new Promise(r => setTimeout(r, 500 + n * 1000));
+    }
+  }
+}
+const getDoc = r => again(() => getDocOnce(r));
+const getDocs = q => again(() => getDocsOnce(q));
+const getCountFromServer = q => again(() => getCountOnce(q));
 /* 서버에 쓰기: 인터넷이 끊기면 답이 영영 오지 않아 버튼이 멈추므로, 꺼져 있으면 보내지 않고 10초가 지나면 실패로 봄 */
-function send(run){
+function send(run, once){   // once: 다시 하면 두 번 남는 일(신고)은 한 번만
   if (navigator.onLine === false) return Promise.reject(new Error('offline'));
   let h;
-  return Promise.race([run(), new Promise((_, no) => { h = setTimeout(() => no(new Error('slow')), 10000); })]).finally(() => clearTimeout(h));
+  return Promise.race([once ? run() : again(run), new Promise((_, no) => { h = setTimeout(() => no(new Error('slow')), 10000); })]).finally(() => clearTimeout(h));
 }
 const netMsg = e => e && e.message === 'offline' ? L('인터넷 연결을 확인해 주세요','Please check your connection')
   : e && e.message === 'slow' ? L('인터넷이 느려요. 잠시 후 다시 눌러주세요','Slow connection. Please try again') : null;
@@ -586,9 +602,6 @@ try{
 }catch(e){}
 async function fetchVerses(){
   const q = await getDocs(query(collection(db,'cards'), where('date','<=',todayStr()), orderBy('date','desc'), limit(1000)));
-  // 인터넷이 끊기면 오류 대신 '빈 목록'이 오므로, 카드가 없는 것과 구분함
-  if (q.empty && q.metadata.fromCache) throw new Error('offline');
-  if (q.metadata.fromCache && q.docs.length < verses.length) return;
   const rows = q.docs.map(d => [d.id, d.data()]).reverse();
   setVerses(rows);
   try{
@@ -1253,7 +1266,6 @@ async function loadShares(){
     const q = await getDocs(query(collection(db,'shares'),
       where('date','==',t), where('hidden','==',false), limit(100)));
     if (run !== sharesRun) return;
-    if (q.empty && q.metadata.fromCache) throw new Error('offline');
     const rows = q.docs.filter(d => d.id !== mineId && !reported.has(d.id))
       .sort((a,b) => (b.data().createdAt?.seconds||0) - (a.data().createdAt?.seconds||0));
     $('shareList').innerHTML = '';
@@ -1415,7 +1427,7 @@ try{ JSON.parse(localStorage.getItem('reported') || '[]').forEach(x => reported.
 async function report(shareId, reason){
   if (!uid) return toast(L('잠시 후 다시 시도해 주세요','Please try again in a moment'));
   try{
-    await send(() => addDoc(collection(db,'reports'), { shareId, reporterUid: uid, reason, createdAt: serverTimestamp() }));
+    await send(() => addDoc(collection(db,'reports'), { shareId, reporterUid: uid, reason, createdAt: serverTimestamp() }), true);
     reported.add(shareId);
     try{ localStorage.setItem('reported', JSON.stringify([...reported].slice(-300))); }catch(e){}
     loadShares();
