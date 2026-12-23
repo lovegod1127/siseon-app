@@ -92,7 +92,10 @@
   @media(max-width:820px){.mbody{grid-template-columns:1fr}}
   .mbody canvas,.mbody .cur{width:100%;border-radius:12px;box-shadow:0 10px 26px rgba(60,50,30,.22);display:block;background:#eee}
   .mfields{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
-  /* ── 새 디자인 미리보기 (앱 화면과 같은 배치) ── */
+  .cell .nd-phone{border-radius:0;box-shadow:none}
+  .cell .nobase{margin-top:4px;font-size:11.5px;line-height:1.45;color:var(--sub)}
+  /* ── 새 디자인 미리보기 (앱 화면과 같은 배치) ──
+     아이폰 화면 402x874 기준. 글씨는 앱의 '보통' 크기를 화면 너비에 대한 비율(cqw)로 옮긴 값 */
   .nd{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:16px}
   .nd-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
   .nd-head b{font-size:13.5px;color:var(--accent)}
@@ -100,19 +103,19 @@
   .nd-seg button{padding:5px 10px;font-size:12px;background:#fff;color:#6b6455;border:1px solid var(--line)}
   .nd-seg button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
   .nd-row{display:grid;grid-template-columns:5fr 3fr;gap:14px;align-items:start}
-  .nd-phone{container-type:inline-size;position:relative;aspect-ratio:9/19.5;border-radius:18px;overflow:hidden;background:linear-gradient(170deg,#1c2e28,#13231e 45%,#0E1A16);box-shadow:0 8px 20px rgba(14,26,22,.25)}
+  .nd-phone{container-type:inline-size;position:relative;aspect-ratio:402/874;border-radius:18px;overflow:hidden;background:linear-gradient(170deg,#1c2e28,#13231e 45%,#0E1A16);box-shadow:0 8px 20px rgba(14,26,22,.25)}
   .nd-phone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .nd-phone .st{position:absolute;left:0;right:0;top:0;height:24%;background:linear-gradient(rgba(8,14,12,.45),rgba(8,14,12,0))}
   .nd-phone .sb{position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(rgba(8,14,12,0),rgba(8,14,12,.34) 45%,rgba(8,14,12,.62))}
-  .nd-phone .mk{position:absolute;left:9%;top:4%;font-family:'Noto Serif KR',serif;font-weight:600;font-size:4.6cqw;color:#F7F3EC}
-  .nd-phone .v{position:absolute;left:9%;right:24%;bottom:12%;color:#F7F3EC;text-shadow:0 1px 3px rgba(0,0,0,.28)}
-  .nd-phone .ko{font-family:'Noto Serif KR',serif;font-size:4.9cqw;line-height:1.6;word-break:keep-all}
-  .nd-phone .rf,.nd-phone .en{font-size:3.4cqw;color:rgba(247,243,236,.72);margin-top:5px;line-height:1.5}
-  .nd-phone .en{font-family:'Noto Serif KR',serif}
+  .nd-phone .mk{position:absolute;left:5.5%;top:10.3%;line-height:1.5;letter-spacing:.04em;font-family:'Noto Serif KR',serif;font-weight:600;font-size:5.2cqw;color:#F7F3EC}
+  .nd-phone .v{position:absolute;left:5.5%;right:20.9%;bottom:11.4%;color:#F7F3EC;text-shadow:0 1px 3px rgba(0,0,0,.28)}
+  .nd-phone .ko{font-family:'Noto Serif KR',serif;font-size:4.25cqw;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+  .nd-phone .rf,.nd-phone .en{font-size:3cqw;color:rgba(247,243,236,.72);margin-top:2.5cqw;line-height:1.5}
+  .nd-phone .en{font-family:'Noto Serif KR',serif;margin-top:3.5cqw;line-height:1.6}
   .nd-phone .ac{position:absolute;right:6%;bottom:12%;width:22px;height:22px;border-radius:50%;border:1px solid rgba(247,243,236,.55)}
   .nd-phone.center .sb{height:100%;background:linear-gradient(rgba(8,14,12,.3),rgba(8,14,12,.42) 50%,rgba(8,14,12,.55))}
-  .nd-phone.center .v{left:9%;right:9%;bottom:auto;top:50%;transform:translateY(-50%);text-align:left}
-  .nd-phone.center .v .rf{font-family:'Noto Serif KR',serif;font-size:4.6cqw;color:#F7F3EC;margin-top:3cqw}
+  .nd-phone.center .v{left:5.5%;right:5.5%;bottom:auto;top:50%;transform:translateY(-50%);text-align:left}
+  .nd-phone.center .v .rf{font-family:'Noto Serif KR',serif;font-size:4cqw;letter-spacing:.02em;color:#F7F3EC;margin-top:3cqw}
   .nd-phone .rf2{display:none}
   .nd-fp{position:relative;cursor:crosshair;border-radius:10px;overflow:hidden;background:#eee;line-height:0}
   .nd-fp img{width:100%;display:block}
@@ -581,9 +584,9 @@ function makeND(rootId){
     pi.style.objectPosition = (f.x * 100) + '% ' + (f.y * 100) + '%';
     const fi = q('.nd-fp img'); if (fi.src !== st.img.src) fi.src = st.img.src;
     q('.nd-fp i').style.left = (f.x * 100) + '%'; q('.nd-fp i').style.top = (f.y * 100) + '%';
-    // 휴대폰(9:19.5)으로 잘리는 범위를 점선으로
+    // 휴대폰(402:874)으로 잘리는 범위를 점선으로
     const iw = st.img.naturalWidth || st.img.width, ih = st.img.naturalHeight || st.img.height;
-    const ar = 9 / 19.5;
+    const ar = 402 / 874;
     let w = 1, h = 1;
     if (iw / ih > ar) w = (ih * ar) / iw; else h = (iw / ar) / ih;
     const l = Math.min(1 - w, Math.max(0, f.x - w / 2)), t = Math.min(1 - h, Math.max(0, f.y - h / 2));
@@ -839,14 +842,22 @@ $('btnPublish').onclick = async () => {
 };
 
 /* ---------------- 목록 ---------------- */
+const esc = t => String(t || '').replace(/[&<>"']/g, m => '&#' + m.charCodeAt(0) + ';');
 async function loadCards() {
   try {
     const snap = await getDocs(query(collection(db, 'cards'), orderBy('date', 'desc'), limit(60)));
     if (snap.empty) { $('cardList').innerHTML = '<div class="empty">아직 발행된 카드가 없습니다.</div>'; return; }
     $('cardList').innerHTML = snap.docs.map(d => {
       const c = d.data();
-      return '<div class="cell"><img src="' + c.imageUrl + '" loading="lazy">' +
-        '<div class="meta"><b>' + c.date + '</b>' + (c.refKr || '') +
+      // 앱 화면과 같은 모습: 글씨 없는 원본 위에 말씀. 원본이 없는 예전 카드는 앱처럼 짙은 바탕에 말씀만
+      const f = c.focalPoint || { x: .5, y: .5 };
+      return '<div class="cell"><div class="nd-phone center">' +
+        (c.baseUrl ? '<img src="' + esc(c.baseUrl) + '" loading="lazy" alt="" style="object-position:' + Number(f.x) * 100 + '% ' + Number(f.y) * 100 + '%">' : '') +
+        '<div class="st"></div><div class="sb"></div><span class="mk">시선</span>' +
+        '<div class="v"><p class="ko">' + esc(c.verseKr) + '</p><p class="rf">' + esc(c.refKr) + '</p>' +
+        (c.verseEn ? '<p class="en">' + esc(c.verseEn) + '</p>' : '') + '</div></div>' +
+        '<div class="meta"><b>' + esc(c.date) + '</b>' + esc(c.refKr) +
+        (c.baseUrl ? '' : '<div class="nobase">원본 사진 없음 · 고치기에서 사진을 올리면 채워져요</div>') +
         '<div style="margin-top:8px"><button class="ghost" data-edit="' + c.date + '" style="padding:5px 11px;font-size:12px">고치기</button></div>' +
         '</div></div>';
     }).join('');
