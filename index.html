@@ -38,12 +38,12 @@
     --side:22px;
     /* 창(달력·나눔·저장·설정·시작) 색 — 설정에서 블랙/흰색 고름. 사진 화면은 그대로 */
     --bg:#121212; --bg-rgb:18,18,18; --fg:#F4F2EE; --fg-rgb:244,242,238; --fg-dim:rgba(244,242,238,.66);
-    --accent:#C9A86A; --menu:#1E1E1E; --canvas-bg:#1c1c1c; --scheme:dark; --red:#F0857A;
+    --accent:#C9A86A; --menu:#1E1E1E; --canvas-bg:#1c1c1c; --scheme:dark; --red:#F0857A; --blue:#82AEEB;
     --st:env(safe-area-inset-top); --sb:env(safe-area-inset-bottom);
   }
   html.theme-light{
     --bg:#FFFFFF; --bg-rgb:255,255,255; --fg:#1A1A1A; --fg-rgb:26,26,26; --fg-dim:rgba(26,26,26,.62);
-    --accent:#8F6E33; --menu:#FFFFFF; --canvas-bg:#EDEDED; --scheme:light; --red:#C4342B;
+    --accent:#8F6E33; --menu:#FFFFFF; --canvas-bg:#EDEDED; --scheme:light; --red:#C4342B; --blue:#2A62B8;
   }
   .layer,.menu,.intro{color:var(--fg)}
   #cal .cal-links .here{color:var(--fg)}
@@ -154,7 +154,8 @@
   #cal .d.read::after{content:'';position:absolute;top:27px;width:4px;height:4px;border-radius:50%;background:var(--accent)}
   #cal .d.off{opacity:.28;pointer-events:none}
   #cal .d.empty{pointer-events:none}
-  /* 빨간날(일요일·공휴일)과 그날 이름 */
+  /* 토요일은 파란색, 빨간날(일요일·공휴일)과 그날 이름 */
+  #cal .wk .sat,#cal .d.sat{color:var(--blue)}
   #cal .wk .sun,#cal .d.red{color:var(--red)}
   #cal .d.hol.off{opacity:.65}
   #cal .d .hn{font-size:10px;line-height:11px;letter-spacing:-.03em;white-space:pre;margin-top:1px}
@@ -329,7 +330,7 @@
     <div class="month">
       <button id="calPrev" aria-label="이전 달" data-en-aria="Previous month">‹</button><span id="calTitle"></span><button id="calNext" aria-label="다음 달" data-en-aria="Next month">›</button>
     </div>
-    <div class="wk"><div class="sun" data-en="S">일</div><div data-en="M">월</div><div data-en="T">화</div><div data-en="W">수</div><div data-en="T">목</div><div data-en="F">금</div><div data-en="S">토</div></div>
+    <div class="wk"><div class="sun" data-en="S">일</div><div data-en="M">월</div><div data-en="T">화</div><div data-en="W">수</div><div data-en="T">목</div><div data-en="F">금</div><div class="sat" data-en="S">토</div></div>
     <div class="days" id="calDays"></div>
     <div class="extra" id="calExtra"></div>
   </div>
@@ -1077,7 +1078,7 @@ function paintCalendar(){
     const ds = calMonth + '-' + String(d).padStart(2,'0');
     const ok = first && ds >= first && ds <= t;   // 아직 안 온 날·말씀 없는 날은 옅게, 탭 막음
     const hol = hols[ds];
-    const cls = ['d', ok ? '' : 'off', ds === t ? 'today' : '', ok && readSet.has(ds) ? 'read' : '', hol || dowOf(ds) === 0 ? 'red' : '', hol ? 'hol' : ''].join(' ');
+    const cls = ['d', ok ? '' : 'off', ds === t ? 'today' : '', ok && readSet.has(ds) ? 'read' : '', hol || dowOf(ds) === 0 ? 'red' : dowOf(ds) === 6 ? 'sat' : '', hol ? 'hol' : ''].join(' ');
     const label = (EN ? new Date(Date.UTC(y, m-1, d)).toLocaleDateString('en-US', { month:'long', day:'numeric', timeZone:'UTC' }) : m + '월 ' + d + '일')
       + (hol ? ', ' + (EN ? hol.en.replace('\n', ' ') : hol.full) : '');
     const inner = '<span class="n">' + d + '</span>' + (hol ? '<span class="hn">' + (EN ? hol.en : hol.ko) + '</span>' : '');
