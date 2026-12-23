@@ -600,7 +600,9 @@ try{
   const saved = JSON.parse(localStorage.getItem('cardsCache') || '[]').filter(r => r[0] <= todayStr());
   if (saved.length) setVerses(saved);
 }catch(e){}
+let loadedAt = Date.now();
 async function fetchVerses(){
+  loadedAt = Date.now();
   const q = await getDocs(query(collection(db,'cards'), where('date','<=',todayStr()), orderBy('date','desc'), limit(1000)));
   const rows = q.docs.map(d => [d.id, d.data()]).reverse();
   setVerses(rows);
@@ -703,7 +705,7 @@ function setPhoto(st, v){
   img.classList.remove('in'); img.style.display = 'none';
   img.onload = img.onerror = null;
   st.style.removeProperty('--scrim-bot'); st.style.removeProperty('--scrim-top');
-  st._photo = null;
+  st._photo = null; st._retry = null;
   if (!v || !v.photoUrl){ img.removeAttribute('src'); return; }
   const fp = v.focalPoint || { x: .5, y: .5 };
   img.style.objectPosition = (fp.x * 100) + '% ' + (fp.y * 100) + '%';
@@ -713,6 +715,7 @@ function setPhoto(st, v){
   img.onerror = () => {
     if (!direct){ direct = true; img.src = v.photoUrl; return; }
     img.style.display = 'none'; img.removeAttribute('src');
+    st._retry = v;                 // 인터넷이 돌아오면 다시 불러옴
   };
   img.src = viaProxy(v.photoUrl);
   st._photo = v.photoUrl;
@@ -899,7 +902,7 @@ $('saveClose').onclick = () => { $('saveView').classList.remove('on'); $('saveIm
 function bindAmen(st, v){
   const btn = st.querySelector('.amen'), num = st.querySelector('.amen-n');
   const key = v ? v.date : null;
-  let n = 0, mine = false, busy = false;
+  let n = 0, mine = false, busy = false, presses = 0;
   const me = st._amen = {};      // 다른 날로 넘어간 뒤 늦게 온 응답이 하트를 바꾸지 않게
   const paint = () => {
     if (st._amen !== me) return;
@@ -909,16 +912,19 @@ function bindAmen(st, v){
   };
   const refresh = async () => {
     if (!key) return;
+    const at = presses;            // 묻는 사이에 눌렀으면 늦게 온 옛 답은 버림
     try{
-      n = (await getCountFromServer(collection(db,'cards',key,'amens'))).data().count;
-      if (uid) mine = (await getDoc(doc(db,'cards',key,'amens',uid))).exists();
+      const c = (await getCountFromServer(collection(db,'cards',key,'amens'))).data().count;
+      const on = uid ? (await getDoc(doc(db,'cards',key,'amens',uid))).exists() : mine;
+      if (at !== presses || busy) return;
+      n = c; mine = on;
       paint();
     }catch(e){}
   };
   btn.onclick = async () => {
     if (!uid || !key){ signIn(); return toast(L('잠시 후 다시 눌러주세요','Please try again in a moment')); }
     if (busy) return;
-    busy = true;
+    busy = true; presses++;
     const r = doc(db,'cards',key,'amens',uid);
     const was = mine;
     mine = !was; n += mine ? 1 : -1; if (n < 0) n = 0;
@@ -930,7 +936,7 @@ function bindAmen(st, v){
     }
     try{
       await send(() => was ? deleteDoc(r) : setDoc(r, { at: serverTimestamp() }));
-      refresh();
+      busy = false; refresh();
       // 오늘 화면과 지난 말씀 화면이 같은 카드면 하트를 서로 맞춤
       [todaySt, viewSt].forEach(o => { if (o !== st && o._amenKey === key) o._refreshAmen(); });
     }catch(e){
@@ -980,7 +986,9 @@ loadToday();
 function refreshIfNeeded(){
   if (document.visibilityState === 'hidden') return;
   if (!uid) signIn();
-  if (!loadFailed && shownDay === todayStr()) return;
+  if (navigator.onLine !== false) [todaySt, viewSt].forEach(st => { if (st && st._retry) setPhoto(st, st._retry); });
+  // 한 시간 넘게 켜 두었다 돌아오면 그 사이 고친 카드도 받음
+  if (!loadFailed && shownDay === todayStr() && Date.now() - loadedAt < 3600000) return;
   if (shownDay !== todayStr()){
     shownDay = todayStr();
     todaySt.querySelector('.date').textContent = shortLabel(shownDay);
@@ -1323,7 +1331,7 @@ function writeBox(){
     if (!$('wText')) return;
     const day = shareDate || todayStr();
     $('wName').value = localStorage.getItem('nick') || '';
-    if (draft.day === day) $('wText').value = draft.text;
+    $('wText').value = draft.text;   // 쓰다 만 글은 날이 바뀌어도 남겨 둠
     $('wText').oninput = () => { draft.day = day; draft.text = $('wText').value; };
     $('wSend').onclick = async () => {
       if (day !== todayStr()){    // 쓰는 사이 자정이 지남 → 글은 그대로 두고 새 날짜 창으로
@@ -1337,6 +1345,9 @@ function writeBox(){
       if (!uid) return toast(L('잠시 후 다시 시도해 주세요','Please try again in a moment'));
       $('wSend').disabled = true;
       try{
+        // 창을 열어 둔 사이 운영자가 숨긴 글이 다시 보이게 되지 않도록 먼저 확인
+        const now = await send(() => getDocOnce(doc(db,'shares', day + '__' + uid))).catch(e => { if (e.code === 'permission-denied') return null; throw e; });
+        if (now && now.exists() && now.data().hidden){ draft.text = ''; loadShares(); return toast(L('운영자가 숨긴 글이라 고칠 수 없어요','This reflection was hidden and can no longer be edited')); }
         await send(() => setDoc(doc(db,'shares', day + '__' + uid), {
           uid, nickname: nick, text, date: day, hidden: false, createdAt: serverTimestamp()
         }));
@@ -1376,14 +1387,16 @@ function shareEl(id, s, mine, past){
   const pray = document.createElement('div'); pray.className = 'pray off'; pray.textContent = L('함께 아멘','Amen together');
   pray.setAttribute('role', 'button');
   el.append(who, txt, pray);
-  (async () => {
+  let prayReady = false;
+  const loadPray = async () => {
+    pray.onclick = null;
     try{
       const c = await getCountFromServer(collection(db,'shares',id,'amens'));
       let n = c.data().count;
       let did = uid ? (await getDoc(doc(db,'shares',id,'amens',uid))).exists() : false;
       const paint = () => { pray.textContent = L('함께 아멘','Amen together') + (n ? ' ' + n : ''); pray.classList.toggle('off', !did); };
       paint();
-      let busy = false;
+      let busy = false; prayReady = true;
       pray.onclick = async () => {
         if (busy) return;
         if (!uid) return toast(L('잠시 후 다시 눌러주세요','Please try again in a moment'));
@@ -1409,8 +1422,12 @@ function shareEl(id, s, mine, past){
           toast(netMsg(e) || L('처리하지 못했습니다','Something went wrong'));
         }finally{ busy = false; }
       };
-    }catch(e){}
-  })();
+    }catch(e){
+      // 처음에 못 받아 온 글: 누르면 다시 받아 보고 이어서 처리
+      pray.onclick = async () => { await loadPray(); if (!prayReady) toast(L('인터넷 연결을 확인해 주세요','Please check your connection')); else if (pray.classList.contains('off')) pray.click(); };
+    }
+  };
+  loadPray();
   return el;
 }
 function editShare(id, s){
@@ -1418,6 +1435,7 @@ function editShare(id, s){
   $('myShareBox').innerHTML = ''; $('myShareBox').appendChild(box);
   setTimeout(() => {
     $('wText').value = s.text || ''; $('wName').value = s.nickname === '익명' ? '' : (s.nickname || '');
+    $('wText').oninput = null;       // 고치던 글이 새 글 칸에 남지 않게
     $('wSend').textContent = L('수정하기','Save changes');
   }, 10);
 }
